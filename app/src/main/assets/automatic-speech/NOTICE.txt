@@ -1,0 +1,11 @@
+Silero VAD model distributed with sherpa-onnx.
+Download: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+SHA-256: 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6
+Upstream: https://github.com/snakers4/silero-vad
+Silero Team copyright and MIT license are supplied in LICENSE.
+
+Zipformer Small Audio Tagging 2024-04-15 (INT8) and AudioSet label index.
+Source: https://huggingface.co/k2-fsa/sherpa-onnx-zipformer-small-audio-tagging-2024-04-15
+Model: model.int8.onnx (renamed zipformer-small.int8.onnx), SHA-256 69304b8a1b96bbe6b7d16c24079f0732c65faf3568a14cb82a8238c709afe76c
+Labels: class_labels_indices.csv, SHA-256 cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429
+License: Apache-2.0, see LICENSE-Apache-2.0.txt.

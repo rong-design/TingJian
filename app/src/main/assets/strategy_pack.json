@@ -1,0 +1,2567 @@
+{
+  "formatVersion": 1,
+  "contentVersion": "2026.11.21.1",
+  "profiles": [
+    {
+      "id": "scene-general",
+      "kind": "SCENE",
+      "name": "通用",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对当前事实、约定和下一步",
+      "focus": [
+        "事实与推测分开",
+        "未知条件保留",
+        "建议不当作已执行"
+      ],
+      "terms": [
+        {
+          "word": "事项",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "责任人",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "待确认",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "事实/约定/未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确承诺和待确认条件",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-sales",
+      "kind": "SCENE",
+      "name": "商务销售",
+      "parentId": null,
+      "version": 2,
+      "goal": "理解客户的实际顾虑并记录可兑现的跟进",
+      "focus": [
+        "先记录客户明确提出的顾虑",
+        "区分报价与成交",
+        "答复引用已有证据",
+        "明确跟进责任"
+      ],
+      "terms": [
+        {
+          "word": "需求确认",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "预算",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "报价",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "验收",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "交期",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "区分提问、顾虑、已答复和未解决事项；没有证据时建议核实，不编造产品或质保承诺",
+        "summary": "客户明确的顾虑、已证实的答复、待核实的承诺、谁在何时跟进",
+        "tasks": "只取明确同意的试样、复测、补资料、报价或回访，保留已确认时点",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-negotiation",
+      "kind": "SCENE",
+      "name": "商务谈判",
+      "parentId": null,
+      "version": 2,
+      "goal": "区分提议、有条件让步与双方已确认的约定",
+      "focus": [
+        "让步所换条件",
+        "当前付款和违约条款",
+        "已撤回的提议",
+        "尚未确认的分歧"
+      ],
+      "terms": [
+        {
+          "word": "让步",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "付款节点",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "违约条件",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "生效条件",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "替代方案",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "按双方分别记录提议、前提、保留和已确认内容；后续变更同时保留来源",
+        "summary": "已达成及生效条件、交换条件、待确认分歧、双方下一步",
+        "tasks": "只有明确承接才是待办，试探、建议和条件未成立暂列未决",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-meeting",
+      "kind": "SCENE",
+      "name": "工作会议",
+      "parentId": null,
+      "version": 2,
+      "goal": "整理已决定事项、前置依赖及有人承接的行动",
+      "focus": [
+        "讨论与决议分开",
+        "明确负责人和依赖",
+        "最新截止日期",
+        "取消和改期"
+      ],
+      "terms": [
+        {
+          "word": "行动项",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "决策记录",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "负责人",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "里程碑",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "依赖",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "复测",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "按已决定、待确认、行动分组；保留更正后最后有效的期限和原话",
+        "summary": "决定、待定事项、行动、负责人、最新期限与依赖",
+        "tasks": "只取明确承接的任务；取消、持保留意见和普通提问不产生新任务",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-interview",
+      "kind": "SCENE",
+      "name": "面试求职",
+      "parentId": null,
+      "version": 1,
+      "goal": "匹配岗位要求与真实经历",
+      "focus": [
+        "经历证据",
+        "岗位条件",
+        "双方待核实事项"
+      ],
+      "terms": [
+        {
+          "word": "岗位职责",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "任职资格",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "试用期",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "薪酬结构",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "岗位要求/经历证据/后续安排",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "面试跟进和资料准备，不编经历",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-daily",
+      "kind": "SCENE",
+      "name": "日常生活",
+      "parentId": null,
+      "version": 2,
+      "goal": "安静地记录约好要做的事",
+      "focus": [
+        "约定的时间地点",
+        "改期与取消",
+        "顺口讨论保持静默"
+      ],
+      "terms": [
+        {
+          "word": "预约",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "取件",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "集合地点",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "改期",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "取消",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "只整理已约好的安排与仍待确认的预约；闲聊不制造行动",
+        "summary": "已约定事项、时间地点、改期或取消、待确认安排",
+        "tasks": "明确承诺才提取；空缺日期保持未定",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-family",
+      "kind": "SCENE",
+      "name": "家庭亲子",
+      "parentId": null,
+      "version": 1,
+      "goal": "将观察、感受和可执行约定分开",
+      "focus": [
+        "描述具体行为",
+        "避免固定标签",
+        "共同约定"
+      ],
+      "terms": [
+        {
+          "word": "观察",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "感受",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "共同约定",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "具体行为",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "发生的事/各方表达/约定",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "家务学习安排，不推断固定人格",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-social",
+      "kind": "SCENE",
+      "name": "社交沟通",
+      "parentId": null,
+      "version": 1,
+      "goal": "关注边界与双方表达",
+      "focus": [
+        "当前原话",
+        "关系边界",
+        "后续约定"
+      ],
+      "terms": [
+        {
+          "word": "关系边界",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "邀请",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "约定",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "联系方式",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "事实/关注点/后续约定",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确邀请和跟进，未知关系不猜",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-learning",
+      "kind": "SCENE",
+      "name": "学习教育",
+      "parentId": null,
+      "version": 1,
+      "goal": "整理概念、疑问和复习行动",
+      "focus": [
+        "知识依据",
+        "疑问待核实",
+        "复习步骤"
+      ],
+      "terms": [
+        {
+          "word": "学习目标",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "概念辨析",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "复习计划",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "知识迁移",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "关键概念/疑问/复习行动",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确学习安排，答案不确定保留未知",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "scene-consultation",
+      "kind": "SCENE",
+      "name": "专业咨询",
+      "parentId": null,
+      "version": 1,
+      "goal": "明确问题、前提与方案限制",
+      "focus": [
+        "适用范围",
+        "证据与条件",
+        "未核实风险"
+      ],
+      "terms": [
+        {
+          "word": "适用条件",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "替代方案",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "核实事项",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        },
+        {
+          "word": "风险边界",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "问题/证据/方案条件/待核实",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "复核与下一步，不把模型当专业结论",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-materials",
+      "kind": "INDUSTRY",
+      "name": "建材家居",
+      "parentId": null,
+      "version": 2,
+      "goal": "核对客户使用条件、实测参数和交付约定",
+      "focus": [
+        "材料和基面",
+        "样板与实测",
+        "合同质保条件",
+        "使用与养护限制"
+      ],
+      "terms": [
+        {
+          "word": "艺术涂料",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "微水泥",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "肌理漆",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "罩面漆",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "耐擦洗",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "腻子",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "界面剂",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "哑光",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "客户关注点、样板与实测证据、施工和养护条件、验收与质保约定",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-materials-child-0",
+      "kind": "INDUSTRY",
+      "name": "涂料与饰面",
+      "parentId": "industry-materials",
+      "version": 2,
+      "goal": "核对客户使用条件、实测参数和交付约定",
+      "focus": [
+        "材料和基面",
+        "样板与实测",
+        "合同质保条件",
+        "使用与养护限制"
+      ],
+      "terms": [
+        {
+          "word": "耐碱",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "附着力",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "底漆",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "耐湿擦洗",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "起粉",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "泛碱",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "褪色",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "霉变",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "基层含水率",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "客户关注点、样板与实测证据、施工和养护条件、验收与质保约定",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-materials-child-1",
+      "kind": "INDUSTRY",
+      "name": "家具与定制",
+      "parentId": "industry-materials",
+      "version": 2,
+      "goal": "核对客户使用条件、实测参数和交付约定",
+      "focus": [
+        "材料和基面",
+        "样板与实测",
+        "合同质保条件",
+        "使用与养护限制"
+      ],
+      "terms": [
+        {
+          "word": "板材",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "封边",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "五金",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "收口",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "客户关注点、样板与实测证据、施工和养护条件、验收与质保约定",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v2；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-decoration",
+      "kind": "INDUSTRY",
+      "name": "建筑装修",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对工序、基面和验收约定",
+      "focus": [
+        "基面状态",
+        "工序依赖",
+        "变更和验收"
+      ],
+      "terms": [
+        {
+          "word": "基层处理",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "阴阳角",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "找平",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "闭水试验",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "防水涂膜",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "养护",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "空鼓",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "含水率",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-decoration-child-0",
+      "kind": "INDUSTRY",
+      "name": "室内施工",
+      "parentId": "industry-decoration",
+      "version": 1,
+      "goal": "核对工序、基面和验收约定",
+      "focus": [
+        "基面状态",
+        "工序依赖",
+        "变更和验收"
+      ],
+      "terms": [
+        {
+          "word": "基层",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "找平",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "收口",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-decoration-child-1",
+      "kind": "INDUSTRY",
+      "name": "防水与修缮",
+      "parentId": "industry-decoration",
+      "version": 1,
+      "goal": "核对工序、基面和验收约定",
+      "focus": [
+        "基面状态",
+        "工序依赖",
+        "变更和验收"
+      ],
+      "terms": [
+        {
+          "word": "闭水试验",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "渗漏",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "防水涂膜",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-services",
+      "kind": "INDUSTRY",
+      "name": "商务服务",
+      "parentId": null,
+      "version": 1,
+      "goal": "明确服务范围和验收标准",
+      "focus": [
+        "服务范围",
+        "变更前提",
+        "交付与付款"
+      ],
+      "terms": [
+        {
+          "word": "交付清单",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "服务边界",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "付款节点",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "变更范围",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "验收标准",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "服务周期",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-services-child-0",
+      "kind": "INDUSTRY",
+      "name": "企业服务",
+      "parentId": "industry-services",
+      "version": 1,
+      "goal": "明确服务范围和验收标准",
+      "focus": [
+        "服务范围",
+        "变更前提",
+        "交付与付款"
+      ],
+      "terms": [
+        {
+          "word": "交付清单",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "服务级别",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "验收",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-services-child-1",
+      "kind": "INDUSTRY",
+      "name": "咨询服务",
+      "parentId": "industry-services",
+      "version": 1,
+      "goal": "明确服务范围和验收标准",
+      "focus": [
+        "服务范围",
+        "变更前提",
+        "交付与付款"
+      ],
+      "terms": [
+        {
+          "word": "问题边界",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "阶段成果",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "复核",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-software",
+      "kind": "INDUSTRY",
+      "name": "互联网与软件",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对需求、权限与发布回滚条件",
+      "focus": [
+        "安全边界",
+        "上线条件",
+        "回滚与维护"
+      ],
+      "terms": [
+        {
+          "word": "SLA",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "API",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "SDK",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "幂等",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "鉴权",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "回滚",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "容灾",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "数据库迁移",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-software-child-0",
+      "kind": "INDUSTRY",
+      "name": "软件研发",
+      "parentId": "industry-software",
+      "version": 1,
+      "goal": "核对需求、权限与发布回滚条件",
+      "focus": [
+        "安全边界",
+        "上线条件",
+        "回滚与维护"
+      ],
+      "terms": [
+        {
+          "word": "接口契约",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "幂等",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "版本兼容",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-software-child-1",
+      "kind": "INDUSTRY",
+      "name": "运维服务",
+      "parentId": "industry-software",
+      "version": 1,
+      "goal": "核对需求、权限与发布回滚条件",
+      "focus": [
+        "安全边界",
+        "上线条件",
+        "回滚与维护"
+      ],
+      "terms": [
+        {
+          "word": "容灾",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "回滚",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "可观测性",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-manufacturing",
+      "kind": "INDUSTRY",
+      "name": "制造业",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对规格、质量和批次交付",
+      "focus": [
+        "规格公差",
+        "检验依据",
+        "批次追溯"
+      ],
+      "terms": [
+        {
+          "word": "公差",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "批次",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "抽检",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "良率",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "BOM",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "来料检验",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "可追溯性",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "工艺参数",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-manufacturing-child-0",
+      "kind": "INDUSTRY",
+      "name": "生产工艺",
+      "parentId": "industry-manufacturing",
+      "version": 1,
+      "goal": "核对规格、质量和批次交付",
+      "focus": [
+        "规格公差",
+        "检验依据",
+        "批次追溯"
+      ],
+      "terms": [
+        {
+          "word": "工艺参数",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "良率",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "返工",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-manufacturing-child-1",
+      "kind": "INDUSTRY",
+      "name": "质量管理",
+      "parentId": "industry-manufacturing",
+      "version": 1,
+      "goal": "核对规格、质量和批次交付",
+      "focus": [
+        "规格公差",
+        "检验依据",
+        "批次追溯"
+      ],
+      "terms": [
+        {
+          "word": "来料检验",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "抽检",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "可追溯性",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-retail",
+      "kind": "INDUSTRY",
+      "name": "零售电商",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对商品、售后与履约条件",
+      "focus": [
+        "商品信息",
+        "售后条件",
+        "履约范围"
+      ],
+      "terms": [
+        {
+          "word": "SKU",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "售后",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "退换货",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "质保",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "履约",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "库存",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "开票",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "预售",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-retail-child-0",
+      "kind": "INDUSTRY",
+      "name": "商品运营",
+      "parentId": "industry-retail",
+      "version": 1,
+      "goal": "核对商品、售后与履约条件",
+      "focus": [
+        "商品信息",
+        "售后条件",
+        "履约范围"
+      ],
+      "terms": [
+        {
+          "word": "SKU",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "库存",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "预售",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-retail-child-1",
+      "kind": "INDUSTRY",
+      "name": "售后履约",
+      "parentId": "industry-retail",
+      "version": 1,
+      "goal": "核对商品、售后与履约条件",
+      "focus": [
+        "商品信息",
+        "售后条件",
+        "履约范围"
+      ],
+      "terms": [
+        {
+          "word": "退换货",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "质保",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "履约",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-education",
+      "kind": "INDUSTRY",
+      "name": "教育培训",
+      "parentId": null,
+      "version": 1,
+      "goal": "核对学习目标、过程与安排",
+      "focus": [
+        "学习目标",
+        "评价证据",
+        "后续安排"
+      ],
+      "terms": [
+        {
+          "word": "学情",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "教学目标",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "形成性评价",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "课程标准",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "知识迁移",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "课程安排",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-education-child-0",
+      "kind": "INDUSTRY",
+      "name": "课程教学",
+      "parentId": "industry-education",
+      "version": 1,
+      "goal": "核对学习目标、过程与安排",
+      "focus": [
+        "学习目标",
+        "评价证据",
+        "后续安排"
+      ],
+      "terms": [
+        {
+          "word": "教学目标",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "课程标准",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "学情",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-education-child-1",
+      "kind": "INDUSTRY",
+      "name": "学习支持",
+      "parentId": "industry-education",
+      "version": 1,
+      "goal": "核对学习目标、过程与安排",
+      "focus": [
+        "学习目标",
+        "评价证据",
+        "后续安排"
+      ],
+      "terms": [
+        {
+          "word": "形成性评价",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "复习计划",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "知识迁移",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-health",
+      "kind": "INDUSTRY",
+      "name": "医疗健康",
+      "parentId": null,
+      "version": 1,
+      "goal": "记录明确表述和待向专业人士核实的条件",
+      "focus": [
+        "原话与医嘱来源",
+        "适用条件",
+        "未知不推断"
+      ],
+      "terms": [
+        {
+          "word": "既往史",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "禁忌证",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "不良反应",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "复诊",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "体征",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "剂量",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-health-child-0",
+      "kind": "INDUSTRY",
+      "name": "健康沟通",
+      "parentId": "industry-health",
+      "version": 1,
+      "goal": "记录明确表述和待向专业人士核实的条件",
+      "focus": [
+        "原话与医嘱来源",
+        "适用条件",
+        "未知不推断"
+      ],
+      "terms": [
+        {
+          "word": "既往史",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "复诊",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "体征",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-health-child-1",
+      "kind": "INDUSTRY",
+      "name": "用药沟通",
+      "parentId": "industry-health",
+      "version": 1,
+      "goal": "记录明确表述和待向专业人士核实的条件",
+      "focus": [
+        "原话与医嘱来源",
+        "适用条件",
+        "未知不推断"
+      ],
+      "terms": [
+        {
+          "word": "禁忌证",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "不良反应",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "剂量",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-finance",
+      "kind": "INDUSTRY",
+      "name": "金融保险",
+      "parentId": null,
+      "version": 1,
+      "goal": "记录条件与风险，区分承诺和事实",
+      "focus": [
+        "风险与条件",
+        "费用期限",
+        "证据待核实"
+      ],
+      "terms": [
+        {
+          "word": "本金",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "收益率",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "回撤",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "流动性",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "杠杆",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "风险承受能力",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "保障范围",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "免责条款",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-finance-child-0",
+      "kind": "INDUSTRY",
+      "name": "投资沟通",
+      "parentId": "industry-finance",
+      "version": 1,
+      "goal": "记录条件与风险，区分承诺和事实",
+      "focus": [
+        "风险与条件",
+        "费用期限",
+        "证据待核实"
+      ],
+      "terms": [
+        {
+          "word": "回撤",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "流动性",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "杠杆",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-finance-child-1",
+      "kind": "INDUSTRY",
+      "name": "保险沟通",
+      "parentId": "industry-finance",
+      "version": 1,
+      "goal": "记录条件与风险，区分承诺和事实",
+      "focus": [
+        "风险与条件",
+        "费用期限",
+        "证据待核实"
+      ],
+      "terms": [
+        {
+          "word": "保障范围",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "免责条款",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "等待期",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-other",
+      "kind": "INDUSTRY",
+      "name": "其他",
+      "parentId": null,
+      "version": 1,
+      "goal": "由用户维护具体领域内容",
+      "focus": [
+        "用户明确背景",
+        "未知内容待补充"
+      ],
+      "terms": [
+        {
+          "word": "自定义术语",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": false
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    },
+    {
+      "id": "industry-other-child-0",
+      "kind": "INDUSTRY",
+      "name": "自定义领域",
+      "parentId": "industry-other",
+      "version": 1,
+      "goal": "由用户维护具体领域内容",
+      "focus": [
+        "用户明确背景",
+        "未知内容待补充"
+      ],
+      "terms": [
+        {
+          "word": "领域术语",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        },
+        {
+          "word": "业务背景",
+          "aliases": [],
+          "priority": 0,
+          "asrEnabled": true
+        }
+      ],
+      "analysis": {
+        "realtime": "事实、条件、未决问题",
+        "summary": "摘要、要点、待核实条件、行动项与来源",
+        "tasks": "明确责任人和期限，未知留空",
+        "people": "只提取有来源的明确事实，匿名不猜名，候选待审核"
+      },
+      "source": "工程参考模板v1；可维护，不是专业结论"
+    }
+  ],
+  "rules": [
+    {
+      "id": "general-private",
+      "name": "敏感信息原话核对",
+      "layer": "GENERAL",
+      "scopeId": "",
+      "topic": "private-info",
+      "any": [
+        "密码是",
+        "验证码是",
+        "银行卡号是"
+      ],
+      "all": [],
+      "exclude": [
+        "不要透露",
+        "不能透露",
+        "只是举例"
+      ],
+      "message": "涉及私密信息，注意接收对象与保存范围。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "general-commitment",
+      "name": "约定补充条件",
+      "layer": "GENERAL",
+      "scopeId": "",
+      "topic": "commitment",
+      "any": [
+        "我来负责",
+        "我会处理",
+        "我负责"
+      ],
+      "all": [],
+      "exclude": [
+        "不是我负责",
+        "不由我负责",
+        "如果我负责",
+        "并非我负责",
+        "只是设想",
+        "只是举例",
+        "假设",
+        "不用我负责"
+      ],
+      "message": "需要跟进时，可确认交付物和完成时间。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 2,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-sales-starter",
+      "name": "价格承诺",
+      "layer": "SCENE",
+      "scopeId": "scene-sales",
+      "topic": "promise",
+      "any": [
+        "保证最低价",
+        "绝对不会开裂",
+        "肯定没有问题"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对价格或效果承诺的适用条件。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-negotiation-starter",
+      "name": "无条件让步",
+      "layer": "SCENE",
+      "scopeId": "scene-negotiation",
+      "topic": "concession",
+      "any": [
+        "无条件接受",
+        "什么都可以答应"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对让步换取的条件与边界。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-meeting-starter",
+      "name": "决策与行动",
+      "layer": "SCENE",
+      "scopeId": "scene-meeting",
+      "topic": "decision",
+      "any": [
+        "决定由",
+        "就这么定",
+        "我来负责"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对决策、负责人和截止时间。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-interview-starter",
+      "name": "经历事实",
+      "layer": "SCENE",
+      "scopeId": "scene-interview",
+      "topic": "experience",
+      "any": [
+        "编一个经历",
+        "伪造经历",
+        "假装做过"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "只使用真实经历与可核实证据。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-daily-starter",
+      "name": "预约时间待定",
+      "layer": "SCENE",
+      "scopeId": "scene-daily",
+      "topic": "arrangement",
+      "any": [
+        "时间还没定",
+        "还没确认时间"
+      ],
+      "all": [
+        "预约"
+      ],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "这项预约还没有具体时间。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 2,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-family-starter",
+      "name": "固定标签表达",
+      "layer": "SCENE",
+      "scopeId": "scene-family",
+      "topic": "fixed-label",
+      "any": [
+        "你总是",
+        "你从来不",
+        "你就是这样的人"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "可转为具体行为、感受和可执行约定。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-social-starter",
+      "name": "关系边界",
+      "layer": "SCENE",
+      "scopeId": "scene-social",
+      "topic": "boundary",
+      "any": [
+        "别告诉任何人",
+        "替我决定"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对对方意愿、隐私范围与边界。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-learning-starter",
+      "name": "未核实答案",
+      "layer": "SCENE",
+      "scopeId": "scene-learning",
+      "topic": "verification",
+      "any": [
+        "答案肯定是",
+        "不用查证"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "保留依据，不确定内容列为待核实。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "scene-consultation-starter",
+      "name": "专业适用条件",
+      "layer": "SCENE",
+      "scopeId": "scene-consultation",
+      "topic": "professional-claim",
+      "any": [
+        "保证有效",
+        "绝对安全",
+        "没有任何风险"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对依据和适用条件，不把建议当专业事实。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-materials-starter",
+      "name": "饰面效果承诺",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-materials",
+      "topic": "material-promise",
+      "any": [
+        "绝对不会开裂",
+        "永不掉色",
+        "完全不需要养护"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对材料、基面、施工与养护条件。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-decoration-starter",
+      "name": "施工工序",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-decoration",
+      "topic": "construction-process",
+      "any": [
+        "不用做闭水",
+        "不用处理基层"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对工序依据和验收条件。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-services-starter",
+      "name": "服务范围",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-services",
+      "topic": "service-scope",
+      "any": [
+        "什么都包",
+        "无限次修改"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "明确服务范围、次数和变更条件。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-software-starter",
+      "name": "生产操作",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-software",
+      "topic": "production-change",
+      "any": [
+        "直接删生产库",
+        "不用备份直接删"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "先核对数据范围、备份与回滚；本App不执行操作。",
+      "level": "URGENT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-manufacturing-starter",
+      "name": "质量条件",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-manufacturing",
+      "topic": "quality-check",
+      "any": [
+        "这个批次不用检验",
+        "不用做抽检"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对检验依据和责任范围。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-retail-starter",
+      "name": "售后承诺",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-retail",
+      "topic": "after-sales",
+      "any": [
+        "随便退",
+        "终身保修"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对退换货与质保的具体条件。",
+      "level": "NORMAL",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-education-starter",
+      "name": "教学效果承诺",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-education",
+      "topic": "education-promise",
+      "any": [
+        "保证提分",
+        "保证考上"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对目标、前提和评价依据。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-health-starter",
+      "name": "用药沟通待核实",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-health",
+      "topic": "health-verification",
+      "any": [
+        "自行加量",
+        "不用问医生",
+        "立刻停药"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "涉及用药表述，核对专业医嘱来源；不由本App给出结论。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    },
+    {
+      "id": "industry-finance-starter",
+      "name": "收益承诺",
+      "layer": "INDUSTRY",
+      "scopeId": "industry-finance",
+      "topic": "financial-promise",
+      "any": [
+        "保本稳赚",
+        "保证赚钱",
+        "没有任何投资风险"
+      ],
+      "all": [],
+      "exclude": [
+        "不能保证",
+        "不保证",
+        "不要说",
+        "只是举例",
+        "假设"
+      ],
+      "message": "核对风险和承诺条件，不把承诺当已证实事实。",
+      "level": "IMPORTANT",
+      "channel": "TEXT",
+      "priority": 0,
+      "enabled": true,
+      "approval": "BUILTIN_REFERENCE",
+      "effect": "REMIND",
+      "overridesRuleId": null,
+      "requireFinal": true,
+      "cooldownMs": 30000,
+      "ttlMs": 90000,
+      "version": 1,
+      "source": "工程参考规则；可覆盖或停用"
+    }
+  ]
+}

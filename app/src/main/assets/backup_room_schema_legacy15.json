@@ -1,0 +1,2526 @@
+{
+  "formatVersion": 1,
+  "schemaVersion": 15,
+  "tables": [
+    {
+      "name": "recordings",
+      "columns": [
+        "id",
+        "startedAt",
+        "endedAt",
+        "path",
+        "samples",
+        "endReason",
+        "logicalId"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER, `path` TEXT NOT NULL, `samples` INTEGER NOT NULL, `endReason` TEXT NOT NULL, `logicalId` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "startedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "samples",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endReason",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "utterances",
+      "columns": [
+        "id",
+        "recordingId",
+        "epoch",
+        "startSample",
+        "endSample",
+        "rawText",
+        "overrideText",
+        "sourceSpeaker",
+        "final",
+        "revision",
+        "hidden"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `epoch` TEXT NOT NULL, `startSample` INTEGER NOT NULL, `endSample` INTEGER NOT NULL, `rawText` TEXT NOT NULL, `overrideText` TEXT, `sourceSpeaker` TEXT, `final` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `hidden` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "epoch",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "startSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "rawText",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "overrideText",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sourceSpeaker",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "final",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "hidden",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "transcript_revisions",
+      "columns": [
+        "id",
+        "utteranceId",
+        "revision",
+        "text",
+        "actor",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `utteranceId` TEXT NOT NULL, `revision` INTEGER NOT NULL, `text` TEXT NOT NULL, `actor` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "utteranceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "actor",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "cloud_jobs",
+      "columns": [
+        "id",
+        "recordingId",
+        "kind",
+        "startSample",
+        "endSample",
+        "state",
+        "generation",
+        "createdAt",
+        "requestId",
+        "objectKey",
+        "errorCode",
+        "attempts",
+        "cleanupState",
+        "configId",
+        "voiceRoster"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `kind` TEXT NOT NULL, `startSample` INTEGER NOT NULL, `endSample` INTEGER NOT NULL, `state` TEXT NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `requestId` TEXT, `objectKey` TEXT, `errorCode` TEXT, `attempts` INTEGER NOT NULL DEFAULT 0, `cleanupState` TEXT NOT NULL DEFAULT 'NOT_NEEDED', `configId` TEXT, `voiceRoster` TEXT NOT NULL DEFAULT '[]', PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "startSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "requestId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "objectKey",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "errorCode",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "cleanupState",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "configId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "voiceRoster",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "cloud_usage",
+      "columns": [
+        "id",
+        "provider",
+        "kind",
+        "quantity",
+        "unit",
+        "status",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `provider` TEXT NOT NULL, `kind` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT NOT NULL, `status` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "REAL",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "rule_alerts",
+      "columns": [
+        "id",
+        "recordingId",
+        "logicalId",
+        "sourceId",
+        "sourceRevision",
+        "topic",
+        "text",
+        "evidence",
+        "level",
+        "channel",
+        "createdAt",
+        "expiresAt",
+        "state",
+        "ruleId",
+        "ruleVersion",
+        "configRevision",
+        "generation",
+        "feedback",
+        "deliveryStatus"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `logicalId` TEXT NOT NULL, `sourceId` TEXT NOT NULL, `sourceRevision` INTEGER NOT NULL, `topic` TEXT NOT NULL, `text` TEXT NOT NULL, `evidence` TEXT NOT NULL, `level` TEXT NOT NULL, `channel` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `expiresAt` INTEGER NOT NULL, `state` TEXT NOT NULL, `ruleId` TEXT NOT NULL, `ruleVersion` INTEGER NOT NULL, `configRevision` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `feedback` TEXT, `deliveryStatus` TEXT NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "topic",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "evidence",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "level",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "channel",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "expiresAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "ruleId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "ruleVersion",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "configRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "feedback",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "deliveryStatus",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "analysis_runs",
+      "columns": [
+        "id",
+        "recordingId",
+        "kind",
+        "configRevision",
+        "generation",
+        "sources",
+        "result",
+        "state",
+        "error",
+        "createdAt",
+        "policy"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `kind` TEXT NOT NULL, `configRevision` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `sources` TEXT NOT NULL, `result` TEXT NOT NULL, `state` TEXT NOT NULL, `error` TEXT, `createdAt` INTEGER NOT NULL, `policy` TEXT NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "configRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "sources",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "result",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "policy",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "people",
+      "columns": [
+        "id",
+        "name",
+        "notes",
+        "consentAt",
+        "consentVersion",
+        "revokedAt",
+        "deleted",
+        "revision",
+        "createdAt",
+        "mergedInto",
+        "aliases",
+        "company",
+        "position",
+        "profession"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `notes` TEXT NOT NULL, `consentAt` INTEGER, `consentVersion` INTEGER NOT NULL, `revokedAt` INTEGER, `deleted` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `mergedInto` TEXT, `aliases` TEXT NOT NULL DEFAULT '', `company` TEXT NOT NULL DEFAULT '', `position` TEXT NOT NULL DEFAULT '', `profession` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "consentAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "consentVersion",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revokedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "deleted",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "mergedInto",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "aliases",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "company",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "profession",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "voice_groups",
+      "columns": [
+        "id",
+        "alias",
+        "voiceConfigId",
+        "generation",
+        "providerId",
+        "state",
+        "error",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `alias` TEXT NOT NULL, `voiceConfigId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `providerId` TEXT, `state` TEXT NOT NULL, `error` TEXT, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "alias",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "voiceConfigId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "providerId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "voice_samples",
+      "columns": [
+        "id",
+        "personId",
+        "recordingId",
+        "startSample",
+        "endSample",
+        "alias",
+        "generation",
+        "consentVersion",
+        "consentAt",
+        "state",
+        "quality",
+        "pcmHash",
+        "reviewedAt",
+        "groupId",
+        "providerId",
+        "voiceConfigId",
+        "objectConfigId",
+        "objectKey",
+        "cleanupState",
+        "deleteRequestedAt",
+        "providerDeleteState",
+        "error",
+        "createdAt",
+        "nextAttemptAt",
+        "providerCandidates",
+        "queryAttempts",
+        "submitAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `personId` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `startSample` INTEGER NOT NULL, `endSample` INTEGER NOT NULL, `alias` TEXT NOT NULL, `generation` INTEGER NOT NULL, `consentVersion` INTEGER NOT NULL, `consentAt` INTEGER NOT NULL, `state` TEXT NOT NULL, `quality` TEXT NOT NULL, `pcmHash` TEXT NOT NULL, `reviewedAt` INTEGER, `groupId` TEXT, `providerId` TEXT, `voiceConfigId` TEXT, `objectConfigId` TEXT, `objectKey` TEXT, `cleanupState` TEXT NOT NULL, `deleteRequestedAt` INTEGER, `providerDeleteState` TEXT NOT NULL, `error` TEXT, `createdAt` INTEGER NOT NULL, `nextAttemptAt` INTEGER NOT NULL, `providerCandidates` TEXT NOT NULL, `queryAttempts` INTEGER NOT NULL, `submitAt` INTEGER, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "startSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "alias",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "consentVersion",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "consentAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "quality",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "pcmHash",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "reviewedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "groupId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "providerId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "voiceConfigId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "objectConfigId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "objectKey",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "cleanupState",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "deleteRequestedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "providerDeleteState",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "nextAttemptAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "providerCandidates",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "queryAttempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "submitAt",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "identity_assignments",
+      "columns": [
+        "utteranceId",
+        "sourceRevision",
+        "personId",
+        "sampleId",
+        "source",
+        "state",
+        "revision",
+        "generation",
+        "createdAt",
+        "audioStart",
+        "audioEnd"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`utteranceId` TEXT NOT NULL, `sourceRevision` INTEGER NOT NULL, `personId` TEXT, `sampleId` TEXT, `source` TEXT NOT NULL, `state` TEXT NOT NULL, `revision` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `audioStart` INTEGER NOT NULL, `audioEnd` INTEGER NOT NULL, PRIMARY KEY(`utteranceId`))",
+      "fields": [
+        {
+          "name": "utteranceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sampleId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "audioStart",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "audioEnd",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "identity_revisions",
+      "columns": [
+        "id",
+        "utteranceId",
+        "personId",
+        "source",
+        "state",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `utteranceId` TEXT NOT NULL, `personId` TEXT, `source` TEXT NOT NULL, `state` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "utteranceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "person_merges",
+      "columns": [
+        "id",
+        "fromId",
+        "toId",
+        "generation",
+        "createdAt",
+        "undoneAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `fromId` TEXT NOT NULL, `toId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `undoneAt` INTEGER, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "fromId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "toId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "undoneAt",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "task_candidates",
+      "columns": [
+        "id",
+        "runId",
+        "recordingId",
+        "sourceId",
+        "sourceRevision",
+        "quote",
+        "text",
+        "ownerText",
+        "dueText",
+        "generation",
+        "status",
+        "taskId",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `runId` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `sourceId` TEXT NOT NULL, `sourceRevision` INTEGER NOT NULL, `quote` TEXT NOT NULL, `text` TEXT NOT NULL, `ownerText` TEXT, `dueText` TEXT, `generation` INTEGER NOT NULL, `status` TEXT NOT NULL, `taskId` TEXT, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "quote",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "ownerText",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "dueText",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "taskId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "user_tasks",
+      "columns": [
+        "id",
+        "title",
+        "owner",
+        "dueDate",
+        "dueText",
+        "zoneId",
+        "status",
+        "notes",
+        "recordingId",
+        "sourceId",
+        "sourceRevision",
+        "quote",
+        "evidenceState",
+        "generation",
+        "revision",
+        "createdAt",
+        "updatedAt",
+        "deleted"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `owner` TEXT, `dueDate` TEXT, `dueText` TEXT, `zoneId` TEXT NOT NULL, `status` TEXT NOT NULL, `notes` TEXT NOT NULL, `recordingId` TEXT, `sourceId` TEXT, `sourceRevision` INTEGER, `quote` TEXT NOT NULL, `evidenceState` TEXT NOT NULL, `generation` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "owner",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "dueDate",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "dueText",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "zoneId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sourceId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "quote",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "evidenceState",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "deleted",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "task_revisions",
+      "columns": [
+        "id",
+        "taskId",
+        "revision",
+        "snapshot",
+        "actor",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `taskId` TEXT NOT NULL, `revision` INTEGER NOT NULL, `snapshot` TEXT NOT NULL, `actor` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "taskId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "snapshot",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "actor",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "session_metadata",
+      "columns": [
+        "logicalId",
+        "title",
+        "labels",
+        "notes",
+        "revision"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`logicalId` TEXT NOT NULL, `title` TEXT NOT NULL, `labels` TEXT NOT NULL, `notes` TEXT NOT NULL, `revision` INTEGER NOT NULL, PRIMARY KEY(`logicalId`))",
+      "fields": [
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "labels",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "task_ingestions",
+      "columns": [
+        "runId",
+        "generation",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`runId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`runId`))",
+      "fields": [
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "analysis_search",
+      "columns": [
+        "runId",
+        "recordingId",
+        "text",
+        "generation"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`runId` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `text` TEXT NOT NULL, `generation` INTEGER NOT NULL, PRIMARY KEY(`runId`))",
+      "fields": [
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "context_suggestions",
+      "columns": [
+        "id",
+        "runId",
+        "recordingId",
+        "kind",
+        "profileId",
+        "sourceId",
+        "sourceRevision",
+        "quote",
+        "reason",
+        "configRevision",
+        "generation",
+        "status",
+        "appliedRevision",
+        "targetSelection",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `runId` TEXT NOT NULL, `recordingId` TEXT NOT NULL, `kind` TEXT NOT NULL, `profileId` TEXT NOT NULL, `sourceId` TEXT NOT NULL, `sourceRevision` INTEGER NOT NULL, `quote` TEXT NOT NULL, `reason` TEXT NOT NULL, `configRevision` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `status` TEXT NOT NULL, `appliedRevision` INTEGER, `targetSelection` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "profileId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "quote",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "configRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "appliedRevision",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "targetSelection",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "logical_summary_jobs",
+      "columns": [
+        "id",
+        "logicalId",
+        "anchorId",
+        "generation",
+        "configRevision",
+        "providerFingerprint",
+        "model",
+        "inputHash",
+        "policy",
+        "plan",
+        "state",
+        "finalRequestId",
+        "error",
+        "createdAt",
+        "updatedAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `logicalId` TEXT NOT NULL, `anchorId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `configRevision` INTEGER NOT NULL, `providerFingerprint` TEXT NOT NULL, `model` TEXT NOT NULL, `inputHash` TEXT NOT NULL, `policy` TEXT NOT NULL, `plan` TEXT NOT NULL, `state` TEXT NOT NULL, `finalRequestId` TEXT, `error` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "anchorId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "configRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "providerFingerprint",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "model",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "inputHash",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "policy",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "plan",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "finalRequestId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "logical_summary_requests",
+      "columns": [
+        "id",
+        "logicalId",
+        "generation",
+        "configRevision",
+        "providerFingerprint",
+        "model",
+        "kind",
+        "input",
+        "output",
+        "state",
+        "attempts",
+        "submittedAt",
+        "error",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `logicalId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `configRevision` INTEGER NOT NULL, `providerFingerprint` TEXT NOT NULL, `model` TEXT NOT NULL, `kind` TEXT NOT NULL, `input` TEXT NOT NULL, `output` TEXT NOT NULL, `state` TEXT NOT NULL, `attempts` INTEGER NOT NULL, `submittedAt` INTEGER, `error` TEXT, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "configRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "providerFingerprint",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "model",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "input",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "output",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "submittedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "capture_gaps",
+      "columns": [
+        "id",
+        "logicalId",
+        "beforeRecordingId",
+        "afterRecordingId",
+        "beforeSample",
+        "afterSample",
+        "reason",
+        "startedAt",
+        "endedAt",
+        "durationMs",
+        "startElapsed",
+        "endElapsed",
+        "clockId",
+        "certainty",
+        "state",
+        "generation",
+        "revision",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `logicalId` TEXT, `beforeRecordingId` TEXT, `afterRecordingId` TEXT, `beforeSample` INTEGER, `afterSample` INTEGER, `reason` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER, `durationMs` INTEGER, `startElapsed` INTEGER, `endElapsed` INTEGER, `clockId` TEXT, `certainty` TEXT NOT NULL, `state` TEXT NOT NULL, `generation` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "beforeRecordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "afterRecordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "beforeSample",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "afterSample",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "startedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "durationMs",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "startElapsed",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "endElapsed",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "clockId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "certainty",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "voice_suggestions",
+      "columns": [
+        "id",
+        "utteranceId",
+        "sourceRevision",
+        "assignmentRevision",
+        "personId",
+        "consentVersion",
+        "consentAt",
+        "recordingId",
+        "sourceStart",
+        "sourceEnd",
+        "startSample",
+        "endSample",
+        "generation",
+        "origin",
+        "state",
+        "quality",
+        "pcmHash",
+        "sampleId",
+        "reason",
+        "createdAt",
+        "updatedAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `utteranceId` TEXT NOT NULL, `sourceRevision` INTEGER NOT NULL, `assignmentRevision` INTEGER NOT NULL, `personId` TEXT NOT NULL, `consentVersion` INTEGER NOT NULL, `consentAt` INTEGER NOT NULL, `recordingId` TEXT NOT NULL, `sourceStart` INTEGER NOT NULL, `sourceEnd` INTEGER NOT NULL, `startSample` INTEGER NOT NULL, `endSample` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `origin` TEXT NOT NULL, `state` TEXT NOT NULL, `quality` TEXT NOT NULL, `pcmHash` TEXT NOT NULL, `sampleId` TEXT, `reason` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "utteranceId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "assignmentRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "consentVersion",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "consentAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sourceStart",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "sourceEnd",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "startSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "endSample",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "origin",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "quality",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "pcmHash",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sampleId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "audio_recoveries",
+      "columns": [
+        "id",
+        "recordingId",
+        "targetRecordingId",
+        "sourceRelative",
+        "sourceBytes",
+        "sourceModifiedAt",
+        "sourceSha256",
+        "headerHex",
+        "tailHex",
+        "samples",
+        "copySha256",
+        "mode",
+        "state",
+        "generation",
+        "timeBasis",
+        "evidence",
+        "error",
+        "reviewedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recordingId` TEXT, `targetRecordingId` TEXT, `sourceRelative` TEXT, `sourceBytes` INTEGER NOT NULL, `sourceModifiedAt` INTEGER NOT NULL, `sourceSha256` TEXT NOT NULL, `headerHex` TEXT NOT NULL, `tailHex` TEXT NOT NULL, `samples` INTEGER NOT NULL, `copySha256` TEXT, `mode` TEXT NOT NULL, `state` TEXT NOT NULL, `generation` INTEGER NOT NULL, `timeBasis` TEXT NOT NULL, `evidence` TEXT NOT NULL, `error` TEXT, `reviewedAt` INTEGER, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "targetRecordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sourceRelative",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sourceBytes",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "sourceModifiedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "sourceSha256",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "headerHex",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "tailHex",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "samples",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "copySha256",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "mode",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "timeBasis",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "evidence",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "reviewedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "capture_events",
+      "columns": [
+        "id",
+        "generation",
+        "runId",
+        "sequence",
+        "clockId",
+        "observedAt",
+        "elapsedAt",
+        "kind",
+        "mode",
+        "recordingId",
+        "logicalId",
+        "samples",
+        "anchor",
+        "detail",
+        "omittedBefore",
+        "scope"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `generation` INTEGER NOT NULL, `runId` TEXT NOT NULL, `sequence` INTEGER NOT NULL, `clockId` TEXT NOT NULL, `observedAt` INTEGER NOT NULL, `elapsedAt` INTEGER NOT NULL, `kind` TEXT NOT NULL, `mode` TEXT NOT NULL, `recordingId` TEXT, `logicalId` TEXT, `samples` INTEGER, `anchor` TEXT NOT NULL, `detail` TEXT NOT NULL, `omittedBefore` INTEGER NOT NULL, `scope` TEXT NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "sequence",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "clockId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "observedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "elapsedAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "mode",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "recordingId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "logicalId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "samples",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "anchor",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "detail",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "omittedBefore",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "scope",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "person_contexts",
+      "columns": [
+        "personId",
+        "personRevision",
+        "fields",
+        "allowCloudCandidate",
+        "revision",
+        "generation",
+        "state",
+        "approvedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`personId` TEXT NOT NULL, `personRevision` INTEGER NOT NULL, `fields` TEXT NOT NULL, `allowCloudCandidate` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `state` TEXT NOT NULL, `approvedAt` INTEGER, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`personId`))",
+      "fields": [
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "personRevision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "fields",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "allowCloudCandidate",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "approvedAt",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "person_context_revisions",
+      "columns": [
+        "id",
+        "personId",
+        "revision",
+        "snapshot",
+        "actor",
+        "generation",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `personId` TEXT NOT NULL, `revision` INTEGER NOT NULL, `snapshot` TEXT NOT NULL, `actor` TEXT NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "snapshot",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "actor",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "profile_candidates",
+      "columns": [
+        "id",
+        "generation",
+        "revision",
+        "state",
+        "subjectId",
+        "acceptedFactId",
+        "createdAt",
+        "lastEvidenceAt",
+        "snapshot",
+        "dedupKey",
+        "runId",
+        "originKind",
+        "modelRef"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `generation` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `state` TEXT NOT NULL, `subjectId` TEXT, `acceptedFactId` TEXT, `createdAt` INTEGER NOT NULL, `lastEvidenceAt` INTEGER NOT NULL, `snapshot` TEXT NOT NULL, `dedupKey` TEXT NOT NULL, `runId` TEXT NOT NULL, `originKind` TEXT NOT NULL, `modelRef` TEXT, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "subjectId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "acceptedFactId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "lastEvidenceAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "snapshot",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "dedupKey",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "originKind",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "modelRef",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "profile_facts",
+      "columns": [
+        "id",
+        "personId",
+        "fieldKey",
+        "value",
+        "candidateId",
+        "generation",
+        "revision",
+        "evidenceState",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `personId` TEXT NOT NULL, `fieldKey` TEXT NOT NULL, `value` TEXT NOT NULL, `candidateId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `evidenceState` TEXT NOT NULL, `deleted` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "fieldKey",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "candidateId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "evidenceState",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "deleted",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "profile_reviews",
+      "columns": [
+        "id",
+        "candidateId",
+        "personId",
+        "factId",
+        "generation",
+        "actor",
+        "beforeSnapshot",
+        "afterSnapshot",
+        "createdAt",
+        "provenance"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `candidateId` TEXT NOT NULL, `personId` TEXT, `factId` TEXT, `generation` INTEGER NOT NULL, `actor` TEXT NOT NULL, `beforeSnapshot` TEXT, `afterSnapshot` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `provenance` TEXT NOT NULL, PRIMARY KEY(`id`))",
+      "fields": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "candidateId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "factId",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "actor",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "beforeSnapshot",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "afterSnapshot",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "provenance",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "profile_ingestions",
+      "columns": [
+        "runId",
+        "generation",
+        "createdAt"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`runId` TEXT NOT NULL, `generation` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`runId`))",
+      "fields": [
+        {
+          "name": "runId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "generation",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "person_details",
+      "columns": [
+        "personId",
+        "gender",
+        "phone",
+        "birthDate",
+        "observedAge",
+        "observedOn"
+      ],
+      "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`personId` TEXT NOT NULL, `gender` TEXT, `phone` TEXT, `birthDate` TEXT, `observedAge` INTEGER, `observedOn` TEXT, PRIMARY KEY(`personId`))",
+      "fields": [
+        {
+          "name": "personId",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "gender",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "birthDate",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "observedAge",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "observedOn",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "type": "object",
+  "properties": {
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "keypoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          },
+          "owner_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level",
+          "owner_text",
+          "owner_quote",
+          "due_text",
+          "due_quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rule_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source_id",
+          "revision",
+          "quote",
+          "topic",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "context_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SCENE",
+              "INDUSTRY"
+            ]
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "profile_id",
+          "source_id",
+          "revision",
+          "quote",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "alerts",
+    "keypoints",
+    "summary",
+    "tasks",
+    "people",
+    "rule_candidates",
+    "context_candidates"
+  ],
+  "additionalProperties": false
+}
