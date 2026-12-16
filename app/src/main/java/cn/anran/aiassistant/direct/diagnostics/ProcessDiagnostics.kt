@@ -28,7 +28,8 @@ internal object ProcessDiagnostics{
   app.getSharedPreferences("settings",0).getString(KEY,null)?.takeIf{it.matches(Regex("[a-zA-Z0-9_$ .@<>-]{1,600}"))}?.let{out.put("last_exception",it)}
   if(Build.VERSION.SDK_INT>=30)runCatching{
    val exits=app.getSystemService(ActivityManager::class.java)?.getHistoricalProcessExitReasons(null,0,5).orEmpty()
-   out.put("recent_exit_reasons",JSONArray(exits.map{it.reason}))
+   val since=app.getSharedPreferences("settings",0).getLong("diagnostic_since",0)
+   out.put("recent_exit_reasons",JSONArray(exits.filter{it.timestamp>=since}.map{it.reason}))
   }
   return out
  }

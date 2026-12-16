@@ -30,6 +30,7 @@ private val searchHints = mapOf(
     "backupM" to "恢复 清除 加密 旧安装包", "sheetsM" to "表格 同步 谷歌 google 授权",
     "libsM" to "知识库 工作表", "wordM" to "关键词 热词", "lookM" to "颜色 深色 动画 减少动态 夜间 暗色",
     "costM" to "费用 预算 诊断 日志", "guardM" to "中断 麦克风 占用", "finishM" to "标题 纪要 待办 章节 导图",
+    "testM" to "全部诊断 单场诊断 脱敏诊断 应用日志",
     "recallM" to "珍藏 后来 回忆 见面留言", "locM" to "地名 坐标 定位", "mapsM" to "标注 地名",
     "voiceM" to "登记 人物 样本", "alertM" to "下次见面", "advM" to "密钥 接口", "olderM" to "历史录音 补录 导入前核对"
 )

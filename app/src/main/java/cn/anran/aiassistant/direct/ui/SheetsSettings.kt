@@ -121,22 +121,27 @@ private const val uploadPrivacy="只将授权范围内的转写、已有纪要�
     val time=remember(updated,grant){state.getLong(SheetsAccess.statusKey(grant.revision,"updated"),0)}
     val prefs=remember(app){app.getSharedPreferences("settings",0)}
     val minutes=remember(syncChanges(prefs,"sheets_interval")){SheetsJobs.minutes(app)}
+    val pending by remember(app,generation,grant.revision){
+        SheetsQueue(LocalStore.get(app),generation,grant.revision).outstandingCount()
+    }.collectAsState(initial=-1)
     if(route=="jobsM"){
-        SheetsLog(grant,generation,updated,onHistory)
+        SheetsLog(grant,generation,updated,pending,onHistory)
         SettingRow("同步哪些资料",icon=Icons.Outlined.Info){dialog="privacy"}
     }else{
         val libraries=remember(syncChanges(SheetsLibrary.prefs(app))){SheetsLibrary.selected(app)}
-        val success=latest==uploaded
+        val success=latest==uploaded && pending==0
         SettingAction(Icons.Outlined.Info,"同步范围"){dialog="privacy"}
         SettingHint(when{
             !grant.enabled->"上传已关闭"
-            success->"最近一场对话已同步"
+            pending>0->"还有 $pending 场对话未同步"
+            success->"最近一次同步已核验"
             latest==null->"对话上传已开启"
             else->"最近一次同步"
         },when{
             !grant.enabled->"仍可使用离线资料"
+            pending>0->"查看上传记录，了解进度或暂停原因"
             latest==null->"暂无上传记录"
-            else->listOf(if(success)"已核对收件箱中的内容" else sheetMessage(latest),syncTime(time)).joinToString(" · ")
+            else->listOf(if(latest==uploaded)"已核对收件箱中的内容" else sheetMessage(latest),syncTime(time)).joinToString(" · ")
         },if(!grant.enabled)JournalIcons["CloudOff"] else if(success)Icons.Outlined.CheckCircleOutline else Icons.Outlined.CloudUpload){nav.open("jobsM")}
         SettingGroup("对话同步"){
             SettingsToggle("上传转写与已有纪要","",grant.enabled,Icons.Outlined.CloudUpload,!busy){
@@ -157,8 +162,20 @@ private const val uploadPrivacy="只将授权范围内的转写、已有纪要�
                         val permit=SheetsNetwork.permit()
                         val session=access.librarySession(grant.revision)?:return@withContext "连接有变化，请重新打开设置。"
                         val job=currentCoroutineContext().job
-                        val result=SheetsApi(session.credential,session.target,
-                            {job.isActive && session.current() && SheetsNetwork.allows(permit)},permit=permit).checkConnection()
+                        val trace=SheetAttempt(1,true).apply{stage=SheetStage.PROBE}
+                        fun finish(e:Exception?){
+                            runCatching{synchronized(SheetsAccess.mutations){
+                                if(session.current() && SheetsNetwork.allows(permit)){
+                                    val value=trace.standalone(if(e==null)SheetOutcome.VERIFIED else SheetOutcome.FAILURE,e)
+                                    app.getSharedPreferences("sheets_status",0).edit()
+                                        .putString(SheetsAccess.statusKey(grant.revision,"probe"),value).apply()
+                                }
+                            }}
+                        }
+                        val result=try{SheetsApi(session.credential,session.target,
+                            {job.isActive && session.current() && SheetsNetwork.allows(permit)},permit=permit)
+                            .also{it.trace=trace::network}.checkConnection().also{finish(null)}
+                        }catch(e:Exception){finish(e);throw e}
                         if(session.current()&&SheetsNetwork.allows(permit))result else "连接有变化，请重新检查。"
                     }
                 }catch(cancel:CancellationException){throw cancel}
@@ -199,12 +216,13 @@ private const val uploadPrivacy="只将授权范围内的转写、已有纪要�
 
 private data class Delivery(val logical:String,val title:String,val message:String,val time:Long,val ready:Boolean)
 
-@Composable private fun SheetsLog(grant:Connection,generation:Long,revision:Int,onHistory:(String)->Unit){
+@Composable private fun SheetsLog(grant:Connection,generation:Long,revision:Int,queueCount:Int,onHistory:(String)->Unit){
     val app=LocalContext.current.applicationContext
     var records by remember(grant.revision){mutableStateOf<List<Delivery>?>(null)}
     var failed by remember{mutableStateOf(false)}
     var retry by remember{mutableIntStateOf(0)}
-    LaunchedEffect(grant,revision,retry){
+    // A verified receipt may arrive before Room settles its queue entry. Observe both changes.
+    LaunchedEffect(grant,generation,revision,retry,queueCount){
         try{
             // Coalesce progress events during a long multipart upload.
             if(records!=null)delay(350)
@@ -215,8 +233,10 @@ private data class Delivery(val logical:String,val title:String,val message:Stri
                 val list=queue.recentConversations().mapNotNull{logical->
                     val key=InboxContent.hash(logical)+"."
                     if(store.business().hasGroup(logical)==0)return@mapNotNull null
-                    val message=prefs.getString(key,null)?:"正在等待处理"
-                    Delivery(logical,store.business().displayTitleNow(logical).ifBlank{"未命名对话"},message,prefs.getLong("reported:$key",0),queue.readyForRetry(logical,System.currentTimeMillis()))
+                    val last=prefs.getString(key,null)
+                    val ready=queue.readyForRetry(logical,System.currentTimeMillis())
+                    val message=if(last==uploaded && ready)"等待同步最新内容" else last?:"正在等待处理"
+                    Delivery(logical,store.business().displayTitleNow(logical).ifBlank{"未命名对话"},message,prefs.getLong("reported:$key",0),ready)
                 }
                 check(SheetsAccess(app).libraryGrant()?.optString("revision")==grant.revision)
                 list.sortedByDescending{it.time}

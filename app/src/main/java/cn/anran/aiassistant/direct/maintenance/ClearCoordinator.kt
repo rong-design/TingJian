@@ -49,7 +49,7 @@ object ClearCoordinator {
   // Fences first: an interrupted clear must never reopen an older backup/upload generation.
   MaintenanceLedger.mergeFences(context,BackupManifest.longMap(journal.getJSONObject("fences")))
   cn.anran.aiassistant.direct.phonesync.PhoneSync.reset(context)
-  check(settings.edit().clear().putLong("generation",target).putLong("context_revision",strategyRevision).putString("installation_namespace",journal.getString("namespace")).commit());OperationGate.epoch.incrementAndGet()
+  check(settings.edit().clear().putLong("generation",target).putLong("diagnostic_since",System.currentTimeMillis()).putLong("context_revision",strategyRevision).putString("installation_namespace",journal.getString("namespace")).commit());OperationGate.epoch.incrementAndGet()
   cn.anran.aiassistant.direct.platform.BirthdayNotifications.cancelForMaintenance(context)
   cn.anran.aiassistant.direct.platform.BirthdayCalendarSync.suspendForMaintenance(context)
   cn.anran.aiassistant.direct.platform.TaskCalendarSync.suspendForMaintenance(context)

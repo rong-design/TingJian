@@ -81,7 +81,7 @@ object RestoreCoordinator {
   if(!committed)requireClipWorkspace(context,payload)
   state.value=state.value.copy(busy=true,pending=true,message="正在安装已核对原音；中断后按同一提交续接")
   cn.anran.aiassistant.direct.phonesync.PhoneSync.reset(context)
-  val edit=settings.edit().putLong("generation",generation).putString("installation_namespace",journal.getString("newObjectNamespace")).putString("summary_namespace",journal.getString("newObjectNamespace")).remove("audio_input_key").remove("audio_output_key").remove("audio_output_confirmed").remove("identity_person_ids").remove("identity_excluded_person_ids").remove("voice_stream_rejected_config").putBoolean("tos_scope_acknowledged",false)
+  val edit=settings.edit().putLong("generation",generation).putLong("diagnostic_since",System.currentTimeMillis()).remove("diagnostic_last_exception").putString("installation_namespace",journal.getString("newObjectNamespace")).putString("summary_namespace",journal.getString("newObjectNamespace")).remove("audio_input_key").remove("audio_output_key").remove("audio_output_confirmed").remove("identity_person_ids").remove("identity_excluded_person_ids").remove("voice_stream_rejected_config").putBoolean("tos_scope_acknowledged",false)
   edit.remove("audio_output_default").remove("audio_output_default_headset").remove("audio_output_remembered").remove("audio_input_priorities").remove(cn.anran.aiassistant.direct.capture.SystemAudioMix.PREFERENCE)
   edit.remove("audio_retention_days").remove("audio_retention_generation")
   edit.remove(CloudUsageBudget.AUDIO_LIMIT).remove(CloudUsageBudget.TEXT_LIMIT)

@@ -19,14 +19,21 @@ object DiagnosticPolicy {
   check(current())
   output.flush()
  }
- fun alias(salt:String,value:String)=MessageDigest.getInstance("SHA-256").digest((salt+":"+value).toByteArray(Charsets.UTF_8)).take(12).joinToString(""){"%02x".format(it)}
+ fun alias(salt:String,value:String):String {
+  val hash=MessageDigest.getInstance("SHA-256").digest((salt+":"+value).toByteArray(Charsets.UTF_8))
+  val hex="0123456789abcdef"
+  return buildString(24){for(i in 0 until 12){
+   val n=hash[i].toInt() and 255
+   append(hex[n ushr 4]);append(hex[n and 15])
+  }}
+ }
  fun stateBucket(state:String)=when{
   state in setOf("QUEUED","NEW","WAITING_SEAL")->"QUEUED"
   state in setOf("RUNNING","PREPARING","UPLOADING","SUBMITTING","VERIFYING","CAPTURING")->"RUNNING"
   state.startsWith("UNKNOWN")->"UNKNOWN"
   state.startsWith("WAITING")->"WAITING"
-  state in setOf("COMPLETE","COMPLETED","READY","DELETED","ACCEPTED")->"COMPLETE"
-  state in setOf("REJECTED","NEEDS_REVIEW","QUALITY_REJECTED","UNAVAILABLE","STALE","LOCAL_INTERRUPTED")->"REVIEW"
+  state in setOf("COMPLETE","COMPLETED","SUCCEEDED","READY","DELETED","ACCEPTED")->"COMPLETE"
+  state in setOf("ERROR","FAILED","REJECTED","NEEDS_REVIEW","QUALITY_REJECTED","UNAVAILABLE","STALE","LOCAL_INTERRUPTED")->"REVIEW"
   state.startsWith("RESTORED")->"RESTORED_HISTORY"
   else->"OTHER"
  }

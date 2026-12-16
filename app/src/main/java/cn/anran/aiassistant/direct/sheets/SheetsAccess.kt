@@ -51,7 +51,7 @@ internal class SheetsAccess(context:Context){
   val library=SheetsLibrary.prefs(app)
   check(library.getStringSet("books",emptySet()).isNullOrEmpty()){"SHEETS_ACCESS_CHANGED"}
   check(library.edit().putString("local_catalog",directory?.toString()).commit())
-  save(value);SheetsNetwork.cancel()
+  save(value);SheetsNetwork.cancel();cn.anran.aiassistant.direct.diagnostics.DiagnosticsCoordinator.forget()
  }}
  fun setEnabled(enabled:Boolean,expectedRevision:String)=OperationGate.shared{synchronized(mutations){
   val value=checkNotNull(read());check(value.getLong("generation")==settings.getLong("generation",0))
@@ -62,7 +62,7 @@ internal class SheetsAccess(context:Context){
    value.put("authorized_at",System.currentTimeMillis())
    value.remove("first_enable_pending")
   }
-  save(value.put("enabled",enabled))
+  save(value.put("enabled",enabled));cn.anran.aiassistant.direct.diagnostics.DiagnosticsCoordinator.forget()
   SheetsNetwork.cancel()
   if(enabled){
    SheetsQueue(cn.anran.aiassistant.direct.data.LocalStore.get(app),value.getLong("generation"),expectedRevision).resumeBlocked()
@@ -95,6 +95,7 @@ internal class SheetsAccess(context:Context){
   forget()
  }}
  fun forget()=synchronized(mutations){
+  cn.anran.aiassistant.direct.diagnostics.DiagnosticsCoordinator.forget()
   cn.anran.aiassistant.direct.cloud.VocabularyDispatch.change{
    SheetsNetwork.cancel();check(prefs.edit().clear().commit());SheetsLibrary.clear(app)
   }

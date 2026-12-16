@@ -16,6 +16,17 @@ import cn.anran.aiassistant.direct.maintenance.OperationGate
 import org.json.JSONArray
 import org.json.JSONObject
 
+internal enum class PhoneHold(val note:String) {
+    DISABLED("通话录音同步已关闭"), GENERATION("此录音不在当前数据范围内"),
+    SOURCE("这类录音来源已关闭"), SHEETS_SCOPE("此录音未授权同步到 Google Sheets"),
+    CLOUD("请检查云端录音处理授权"), FOLDER("原录音目录已移除"),
+    FOLDER_PERMISSION("请在通话录音中重新授权原目录"), WIFI("等待连接 Wi-Fi"),
+    CONTACT("已排除此联系人"), CATEGORY("已排除此类录音"), DURATION("未达到录音时长要求"),
+    CHANGED("录音规则已更新，等待重新核对"), INVALID("录音来源信息不完整"),
+    REVIEW("请在通话录音中核对来源、联系人及通讯录权限");
+    val message get()="暂未同步 · "+note
+}
+
 internal object PhoneSync {
     private const val KEY="phone_sync_v1"
     private fun prefs(c:Context)=c.getSharedPreferences("settings",0)
@@ -116,25 +127,51 @@ internal object PhoneSync {
         if(r.endReason!="IMPORTED_AUDIO")return null
         return blocked(context,store,r.logicalId.ifBlank{r.id})
     }
-    fun blocked(c:Context,store:LocalStore,logical:String,publishing:Boolean=false):String? {
+    fun blocked(c:Context,store:LocalStore,logical:String,publishing:Boolean=false):String? =
+        when(hold(c,store,logical,publishing)){
+            null -> null
+            PhoneHold.WIFI -> "PHONE_WIFI"
+            else -> "PHONE_PAUSED"
+        }
+
+    fun hold(c:Context,store:LocalStore,logical:String,publishing:Boolean):PhoneHold? {
         val raw=store.maintenance().value(SessionInfo.key(logical)) ?: return null
-        if(!raw.contains("\"autoSync\":"))return null
-        val info=runCatching{JSONObject(raw)}.getOrNull() ?: return "PHONE_PAUSED"
+        val info=runCatching{JSONObject(raw)}.getOrNull() ?: return PhoneHold.INVALID
         if(!info.optBoolean("autoSync"))return null
         val cfg=config(c)
-        if(!permits(info,cfg,publishing) || !cloud(c))return "PHONE_PAUSED"
-        val folder=cfg.folders.singleOrNull{it.id==info.optString("syncFolder")} ?: return "PHONE_PAUSED"
-        if(!granted(c,folder))return "PHONE_PAUSED"
-        if(cfg.wifi && !onWifi(c))return "PHONE_WIFI"
-        // Directory edits and upgraded thresholds can change eligibility without touching
-        // the settings revision. Re-evaluate at dispatch, never inside the audio buffer loop.
+        accessHold(info,cfg,publishing)?.let{return it}
+        if(!cloud(c))return PhoneHold.CLOUD
+        val folder=cfg.folders.singleOrNull{it.id==info.optString("syncFolder")} ?: return PhoneHold.FOLDER
+        if(!granted(c,folder))return PhoneHold.FOLDER_PERMISSION
+        if(cfg.wifi && !onWifi(c))return PhoneHold.WIFI
         val ms=store.business().conversationSegmentsNow(logical).sumOf{it.samples}/16
-        val gate=classify(c,cfg,folder,info.optString("name"),ms,info.optString("mediaOrigin"),false)
-        return if(gate.status=="OK" && cfg==config(c))null else "PHONE_PAUSED"
+        val decision=classify(c,cfg,folder,info.optString("name"),ms,info.optString("mediaOrigin"),false)
+        if(cfg!=config(c))return PhoneHold.CHANGED
+        return decisionHold(decision,publishing)
     }
-    fun permits(info:JSONObject,cfg:SyncConfig,publishing:Boolean)=cfg.enabled &&
-        cfg.generation==info.optLong("syncGeneration",-1) && info.optString("mediaOrigin") in cfg.sources &&
-        (!publishing || info.optBoolean("syncSheets") && (info.optBoolean("syncHistory") || cfg.sheets))
+
+    // Only the numeric minimum is an intake filter. Re-check explicit denials on every publication,
+    // including edits to a previously published conversation. Never relax audio or analysis dispatch.
+    internal fun decisionHold(decision:SyncDecision,publishing:Boolean):PhoneHold? = when {
+        decision.status=="OK" -> null
+        decision.status!="FILTERED" -> PhoneHold.REVIEW
+        else -> when(decision.restriction) {
+            CallRestriction.DURATION -> if(publishing && decision.source in setOf("PHONE","WECHAT","QQ","OTHER"))
+                null else PhoneHold.DURATION
+            CallRestriction.SOURCE -> PhoneHold.SOURCE
+            CallRestriction.CONTACT -> PhoneHold.CONTACT
+            CallRestriction.CATEGORY -> PhoneHold.CATEGORY
+            null -> PhoneHold.REVIEW
+        }
+    }
+    internal fun accessHold(info:JSONObject,cfg:SyncConfig,publishing:Boolean):PhoneHold?=when{
+        !cfg.enabled -> PhoneHold.DISABLED
+        cfg.generation!=info.optLong("syncGeneration",-1) -> PhoneHold.GENERATION
+        info.optString("mediaOrigin") !in cfg.sources -> PhoneHold.SOURCE
+        publishing && (!info.optBoolean("syncSheets") || (!info.optBoolean("syncHistory") && !cfg.sheets)) -> PhoneHold.SHEETS_SCOPE
+        else -> null
+    }
+    fun permits(info:JSONObject,cfg:SyncConfig,publishing:Boolean)=accessHold(info,cfg,publishing)==null
 
     private fun lookup(c:Context,number:String):Boolean? {
         if(c.checkSelfPermission(Manifest.permission.READ_CONTACTS)!=PackageManager.PERMISSION_GRANTED)return null

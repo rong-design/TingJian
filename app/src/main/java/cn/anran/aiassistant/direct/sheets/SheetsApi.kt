@@ -20,6 +20,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
  private val client:OkHttpClient=sharedClient,private val pace:Boolean=true,
  private val owner:String?=null,private val permit:Long?=null,private val lowPriority:Boolean=false,
  private val beforeWrite:()->Boolean={true}):SheetsTransport{
+ internal var trace: ((SheetWireEvent) -> Unit)? = null
  private var token:String?=null
  private val ownCalls=mutableSetOf<Call>()
  fun cancel(){synchronized(ownCalls){ownCalls.toList().forEach{it.cancel()}}}
@@ -29,6 +30,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
  companion object{
   private val sharedClient by lazy {
    OkHttpClient.Builder().connectTimeout(20,TimeUnit.SECONDS).readTimeout(45,TimeUnit.SECONDS)
+    .eventListenerFactory { it.request().tag(SheetWireAttempt::class.java) ?: EventListener.NONE }
     .callTimeout(60,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
   }
   fun id(value:String):String{
@@ -53,9 +55,9 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
   val signature=Signature.getInstance("SHA256withRSA").apply{initSign(key(credential.getString("private_key")));update(unsigned.toByteArray(Charsets.US_ASCII))}.sign()
   val body=FormBody.Builder().add("grant_type","urn:ietf:params:oauth:grant-type:jwt-bearer").add("assertion",unsigned+"."+b64(signature)).build()
   check(active())
-  response(Request.Builder().url("https://oauth2.googleapis.com/token").post(body).build()){
+  return response(Request.Builder().url("https://oauth2.googleapis.com/token").post(body).build(),SheetWireOperation.TOKEN){
    if(!it.isSuccessful)throw problem(it)
-   return JSONObject(it.body?.string()?:throw IOException()).getString("access_token").also{value->token=value}
+   JSONObject(it.body?.string()?:throw IOException()).getString("access_token").also{value->token=value}
   }
  }
  private fun problem(response:Response):SheetsProblem{
@@ -65,7 +67,10 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
   }.getOrDefault(false)
   return SheetsProblem(response.code,response.header("Retry-After")?.toLongOrNull()?.coerceIn(1,3600)?:60,quota,response.request.url.host=="oauth2.googleapis.com")
  }
- private fun request(path:String="",query:Map<String,String> = emptyMap(),body:JSONObject?=null,ranges:List<String> = emptyList()):JSONObject{
+ private fun request(operation:SheetWireOperation,path:String="",query:Map<String,String> = emptyMap(),body:JSONObject?=null)=
+  requestDecoded(operation,path,query,body){it}
+ private fun <T> requestDecoded(operation:SheetWireOperation,path:String,query:Map<String,String> = emptyMap(),
+                               body:JSONObject?=null,ranges:List<String> = emptyList(),decode:(JSONObject)->T):T{
   check(active()){"SHEETS_ACCESS_CHANGED"}
   val url=HttpUrl.Builder().scheme("https").host("sheets.googleapis.com").addPathSegments("v4/spreadsheets")
    .addPathSegment(spreadsheet+if(path.startsWith(":"))path else "")
@@ -79,43 +84,59 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
    require(bytes.size<=SheetBatches.MAX_BYTES){"SHEETS_BATCH_TOO_LARGE"}
    builder.post(CloudNetwork.oneShot(bytes.toRequestBody("application/json; charset=utf-8".toMediaType())))
   }
-  response(builder.build(),writing=path==":batchUpdate"){response->
+  return response(builder.build(),operation,writing=path==":batchUpdate"){response->
    if(!response.isSuccessful)throw problem(response)
    check(active()){"SHEETS_ACCESS_CHANGED"}
    // Writes are confirmed by reading the stored rows and marker, including after an empty receipt.
-   if(path==":getByDataFilter"){
-    val source=response.body?.source()?:throw IOException()
-    if(source.request(3L*1024*1024+1))throw LargeLibrary()
-    return JSONObject(source.readUtf8())
+   val result=when{
+    path==":getByDataFilter"->{
+     val source=response.body?.source()?:throw IOException()
+     if(source.request(3L*1024*1024+1))throw LargeLibrary()
+     JSONObject(source.readUtf8())
+    }
+    body!=null->JSONObject()
+    else->JSONObject(response.body?.string()?:throw IOException())
    }
-   if(body!=null)return JSONObject()
-   return JSONObject(response.body?.string()?:throw IOException())
+   decode(result)
   }
  }
- private inline fun <T> response(request:Request,writing:Boolean=false,block:(Response)->T):T{
+ private fun <T> response(request:Request,operation:SheetWireOperation,writing:Boolean=false,block:(Response)->T):T{
   var retried=false
   while(true){
-   if(pace)SheetsNetwork.pace(active,lowPriority)
-   val call=transport.newCall(request)
-  if(!SheetsNetwork.add(call,owner,permit))throw IOException("SHEETS_ACCESS_CHANGED")
-  synchronized(ownCalls){ownCalls.add(call)}
-  try{
-   check(active()){"SHEETS_ACCESS_CHANGED"}
-   // Credentials, pacing and even previous batch readbacks can take long enough
-   // for a rename, identity correction or consent withdrawal to invalidate the body.
-   if(writing){
-    if(!beforeWrite())throw SheetsSourceChanged()
-    check(active()){"SHEETS_ACCESS_CHANGED"}
+   val report=trace
+   val attempt=report?.let{SheetWireAttempt(operation,retried)}
+   try{
+    if(pace)SheetsNetwork.pace(active,lowPriority)
+    val sent=if(attempt==null)request else request.newBuilder().tag(SheetWireAttempt::class.java,attempt).build()
+    val call=transport.newCall(sent)
+    if(!SheetsNetwork.add(call,owner,permit))throw IOException("SHEETS_ACCESS_CHANGED")
+    synchronized(ownCalls){ownCalls.add(call)}
+    try{
+     check(active()){"SHEETS_ACCESS_CHANGED"}
+     // Credentials, pacing and even previous batch readbacks can take long enough
+     // for a rename, identity correction or consent withdrawal to invalidate the body.
+     if(writing){
+      if(!beforeWrite())throw SheetsSourceChanged()
+      check(active()){"SHEETS_ACCESS_CHANGED"}
+     }
+     attempt?.start()
+     return call.execute().use{response->attempt?.received(response);block(response)}
+    }catch(error:IOException){
+     attempt?.failed(error,call.isCanceled())
+     // Never replay a mutation. SheetsPublish and initialize reconcile ambiguous writes by reading back.
+     if(retried || !transientSheetsTls(error) || call.isCanceled() || !active())throw error
+     transport=client.newBuilder().connectionPool(ConnectionPool())
+      .protocols(listOf(Protocol.HTTP_1_1)).build()
+     if(writing)throw error
+     retried=true
+    }finally{SheetsNetwork.remove(call);synchronized(ownCalls){ownCalls.remove(call)}}
+   }catch(error:Throwable){
+    attempt?.failed(error)
+    throw error
+   }finally{
+    // Run outside both cancellation registries. A diagnostic failure must never replay or fail a call.
+    if(report!=null && attempt!=null)runCatching{report(attempt.event(writing))}
    }
-   return call.execute().use(block)
-  }catch(error:IOException){
-   // Never replay a mutation. SheetsPublish and initialize reconcile ambiguous writes by reading back.
-   if(retried || !transientSheetsTls(error) || call.isCanceled() || !active())throw error
-   transport=client.newBuilder().connectionPool(ConnectionPool())
-    .protocols(listOf(Protocol.HTTP_1_1)).build()
-   if(writing)throw error
-   retried=true
-  }finally{SheetsNetwork.remove(call);synchronized(ownCalls){ownCalls.remove(call)}}
   }
  }
  fun libraryGrid(tabs:Set<String>,page:GridPage?=null):JSONObject {
@@ -129,23 +150,28 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
    filters.put(JSONObject().put("gridRange",grid))
   }
   val fields="spreadsheetId,properties(title),sheets(properties(sheetId,title,gridProperties(rowCount)),data(startRow,startColumn,rowData(values(formattedValue))))"
-  return request(":getByDataFilter",mapOf("fields" to fields),JSONObject().put("dataFilters",filters))
+  return request(SheetWireOperation.LIBRARY_GRID,":getByDataFilter",mapOf("fields" to fields),JSONObject().put("dataFilters",filters))
  }
- fun metadata():JSONObject=request(query=mapOf("fields" to "spreadsheetId,properties(title),sheets(properties(sheetId,title,gridProperties(rowCount))),namedRanges(namedRangeId,name)"))
+ fun metadata():JSONObject=metadata(SheetWireOperation.METADATA)
+ private fun metadata(operation:SheetWireOperation):JSONObject=request(operation,query=mapOf("fields" to "spreadsheetId,properties(title),sheets(properties(sheetId,title,gridProperties(rowCount))),namedRanges(namedRangeId,name)"))
  /** Each request uses the credential and revocable permit bound to this workbook. */
- fun batchValues(id:String,ranges:List<String>):List<List<List<String>>>{
+ fun batchValues(id:String,ranges:List<String>)=batchValues(id,ranges,SheetWireOperation.BATCH_VALUES)
+ private fun batchValues(id:String,ranges:List<String>,operation:SheetWireOperation):List<List<List<String>>>{
   require(id==spreadsheet){"SHEETS_ACCESS_CHANGED"}
   val output=ArrayList<List<List<String>>>(ranges.size)
   for(page in SheetBatches.ranges(id,ranges)){
-   val data=request("values:batchGet",ranges=page).getJSONArray("valueRanges")
-   check(data.length()==page.size){"SHEETS_READBACK_CONFLICT"}
-   for(i in page.indices){
-    val cells=data.getJSONObject(i).optJSONArray("values")
-    output.add(if(cells==null)emptyList() else List(cells.length()){r->
-     val row=cells.getJSONArray(r)
-     List(row.length()){c->row.getString(c)}
-    })
+   val rows=requestDecoded(operation,"values:batchGet",ranges=page){result->
+    val data=result.getJSONArray("valueRanges")
+    check(data.length()==page.size){"SHEETS_READBACK_CONFLICT"}
+    List(page.size){i->
+     val cells=data.getJSONObject(i).optJSONArray("values")
+     if(cells==null)emptyList() else List(cells.length()){r->
+      val row=cells.getJSONArray(r)
+      List(row.length()){c->row.getString(c)}
+     }
+    }
    }
+   output.addAll(rows)
   }
   return output
  }
@@ -153,8 +179,10 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
   (0 until array.length()).map{array.getJSONObject(it).getJSONObject("properties")}.singleOrNull{it.getString("title")==tabs.getValue(versions)}}
  fun values(range:String):List<List<String>>{
   // Range remains one URL path segment, never interpreted as an additional host/path.
-  val rows=request("values/$range").optJSONArray("values")?:return emptyList()
-  return List(rows.length()){i->val row=rows.getJSONArray(i);List(row.length()){j->row.getString(j)}}
+  return requestDecoded(SheetWireOperation.VALUES,"values/$range"){result->
+   val rows=result.optJSONArray("values")?:return@requestDecoded emptyList()
+   List(rows.length()){i->val row=rows.getJSONArray(i);List(row.length()){j->row.getString(j)}}
+  }
  }
  private fun cellRows(rows:List<List<String>>)=JSONArray(rows.map{row->JSONObject().put("values",JSONArray(row.map{JSONObject().put("userEnteredValue",JSONObject().put("stringValue",it))}))})
  private fun verifyHeaders(kinds:List<Boolean>){
@@ -194,18 +222,18 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
    requests.put(JSONObject().put("appendCells",JSONObject().put("sheetId",id).put("rows",cellRows(listOf(SheetsPublish.headers))).put("fields","userEnteredValue")))
   }
   try{
-   request(":batchUpdate",body=JSONObject().put("requests",requests))
+   request(SheetWireOperation.CREATE_TABS,":batchUpdate",body=JSONObject().put("requests",requests))
   }catch(error:IOException){
    if(error is SheetsSourceChanged)throw error
    if(error is SheetsProblem && error.status in 400..499 && error.status !in setOf(400,408,409))throw error
    if(!active())throw error
-   val observed=metadata()
+   val observed=metadata(SheetWireOperation.READBACK_META)
    if(tabs.keys.any{sheet(observed,it)==null})throw error
-   initial=index(observed,tabs.keys.toList(),true)
+   initial=index(observed,tabs.keys.toList(),true,readback=true)
    return
   }
-  meta=metadata()
-  initial=index(meta,tabs.keys.toList(),true)
+  meta=metadata(SheetWireOperation.READBACK_META)
+  initial=index(meta,tabs.keys.toList(),true,readback=true)
  }
 
  private fun markerIds(meta:JSONObject):Set<String>{
@@ -220,7 +248,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
  }
 
  /** Header and key column share one batchGet. Rebinding a tab name to another sheet cannot redirect an append. */
- private fun index(meta:JSONObject,kinds:List<Boolean>,requireTabs:Boolean):Index{
+ private fun index(meta:JSONObject,kinds:List<Boolean>,requireTabs:Boolean,readback:Boolean=false):Index{
   val present=mutableListOf<Boolean>()
   val columns=mutableListOf<Boolean>()
   val headers=mutableListOf<String>()
@@ -239,7 +267,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
    present+=kind;headers+="'$title'!A1:L1"
    if(count>1){columns+=kind;keys+="'$title'!A2:A$count"}
   }
-  val values=batchValues(spreadsheet,headers+keys)
+  val values=batchValues(spreadsheet,headers+keys,if(readback)SheetWireOperation.READBACK_INDEX else SheetWireOperation.BATCH_VALUES)
   for(i in present.indices)check(values[i].singleOrNull()==SheetsPublish.headers){"SHEETS_HEADERS_CONFLICT"}
   val byKind=columns.mapIndexed{index,kind->
    kind to values[headers.size+index].map{it.firstOrNull().orEmpty()}
@@ -248,7 +276,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
   return Index(byKind,markerIds(meta))
  }
 
- override fun marked(key:String):Boolean=key in markerIds(metadata())
+ override fun marked(key:String):Boolean=key in markerIds(metadata(SheetWireOperation.READBACK_META))
  override fun read(group:SheetsGroup)=readMany(listOf(group))[group.key].orEmpty()
  override fun readMany(groups:List<SheetsGroup>):Map<String,List<List<String>>>{
   val snapshot=observe(groups,false)
@@ -262,7 +290,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
   if(groups.isEmpty())return SheetObservation(emptyMap(),emptySet())
   val cached=initial
   initial=null
-  val index=if(opening&&cached!=null)cached else index(metadata(),groups.map{it.versions}.distinct(),opening)
+  val index=if(opening&&cached!=null)cached else index(metadata(SheetWireOperation.READBACK_META),groups.map{it.versions}.distinct(),opening,readback=true)
   val wanted=groups.associateBy{it.key}
   val result=mutableMapOf<String,MutableList<List<String>>>()
   val positions=mutableListOf<Pair<Boolean,Int>>()
@@ -279,7 +307,7 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
      ranges[ranges.lastIndex]=kind to (last.second.first..position)
     else ranges+=kind to (position..position)
    }
-   val rows=batchValues(spreadsheet,ranges.map{(kind,range)->"'${tabs.getValue(kind)}'!A${range.first+2}:L${range.last+2}"})
+   val rows=batchValues(spreadsheet,ranges.map{(kind,range)->"'${tabs.getValue(kind)}'!A${range.first+2}:L${range.last+2}"},SheetWireOperation.READBACK_ROWS)
    for((i,pair)in ranges.withIndex()){
     val (kind,range)=pair
     check(rows[i].size==range.last-range.first+1){"SHEETS_READBACK_CONFLICT"}
@@ -318,7 +346,8 @@ internal class SheetsApi(private val credential:JSONObject,private val spreadshe
    val pair=changes(group,boundIds.getValue(group.versions))
    requests.put(pair.getJSONObject(0)).put(pair.getJSONObject(1))
   }
-  request(":batchUpdate",body=JSONObject().put("requests",requests))
+  val operation=if(groups.first().versions)SheetWireOperation.WRITE_VERSION else SheetWireOperation.WRITE_PARTS
+  request(operation,":batchUpdate",body=JSONObject().put("requests",requests))
  }
 }
 

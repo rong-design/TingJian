@@ -80,6 +80,13 @@ internal object SheetsPublish {
    check(transport.read(group)==group.rows){"SHEETS_MARKER_WITHOUT_DATA"}
    return true
   }
+  // This is a count, not a contiguous prefix. Reused rows may occur anywhere in a publication.
+  var verifiedParts=0
+  fun verified(count:Int){
+   if(count<=0)return
+   verifiedParts+=count
+   progress(verifiedParts,groups.size)
+  }
   fun commit(batch:List<SheetsGroup>){
    var pending=batch
    while(pending.isNotEmpty()){
@@ -108,6 +115,8 @@ internal object SheetsPublish {
       true
      }
     }
+    // A competing write can leave a verified subset. Only the remainder enters the next attempt.
+    if(!pending.first().versions)verified(pending.size-absent.size)
     if(absent.isEmpty())return
     if(failure==null)error("SHEETS_READBACK_CONFLICT")
     // A competing writer can cause an atomic rejection by committing a subset of our keys.
@@ -126,18 +135,18 @@ internal object SheetsPublish {
   }
   check(head.key !in initial.markers.orEmpty()){"SHEETS_MARKER_WITHOUT_DATA"}
   // Reject a conflicting row anywhere in the existing data before writing even the first missing key.
-  if(initial.markers!=null)parts.forEach{present(it,initial)}
-  for((batchIndex,page)in parts.chunked(10).withIndex()){
+  if(initial.markers!=null)verified(parts.count{present(it,initial)})
+  for(page in parts.chunked(10)){
    val candidates=if(initial.markers==null)page else page.filter{initial.rows[it.key].isNullOrEmpty()}
    for(batch in transport.batches(candidates)){
     val missing=if(initial.markers==null)batch.filterNot{present(it,initial)}else batch
+    if(initial.markers==null)verified(batch.size-missing.size)
     if(missing.isNotEmpty())commit(missing)
    }
-   progress(minOf((batchIndex+1)*10,parts.size),groups.size)
   }
-  val verified=inspect(groups)
-  check(parts.all{verified.rows[it.key]==it.rows}){"SHEETS_PARTS_CHANGED"}
-  if(!present(head,verified))commit(listOf(head))
+  val finalCheck=inspect(groups)
+  check(parts.all{finalCheck.rows[it.key]==it.rows}){"SHEETS_PARTS_CHANGED"}
+  if(!present(head,finalCheck))commit(listOf(head))
   current()
   progress(groups.size,groups.size)
  }

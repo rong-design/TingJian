@@ -176,8 +176,15 @@ import java.util.Locale
         return
     }
     var selected by rememberSaveable(generation){mutableStateOf<String?>(null)}
+    var allSelected by remember(generation){mutableStateOf(false)}
+    SettingRow("全部诊断",if(allSelected)"已选" else "",JournalIcons["FileDown"],
+        detail="检查整个应用的运行记录，不限于某场对话",positive=allSelected){
+        selected=null
+        allSelected=true
+    }
+    if(allSelected)DiagnosticSettings(null,0,all=true)
     SettingGroup("最近的对话"){
-        records?.let{ConversationDiagnostics(it,lastLogical,selected,{selected=it},onSource)}
+        records?.let{ConversationDiagnostics(it,if(allSelected)null else lastLogical,selected,{allSelected=false;selected=it},onSource)}
             ?:SettingNote("正在读取会话…")
     }
     SettingGroup("排查问题"){
@@ -185,5 +192,5 @@ import java.util.Locale
         SettingRow("原音恢复",if(count!=null&&count>0)"$count 条待核对" else "",Icons.Outlined.History){nav.open("recoveryM")}
         SettingRow("技术详情与脱敏诊断",icon=JournalIcons["FileDown"]){nav.open("technicalM")}
     }
-    SettingNote("诊断只在本机进行。导出前可以查看内容，报告不含原音、转写、姓名或密钥。")
+    SettingNote("诊断只在本机进行。导出前可以核对范围，报告不含原音、转写、姓名或密钥。")
 }

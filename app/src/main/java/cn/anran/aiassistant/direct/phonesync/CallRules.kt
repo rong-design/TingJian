@@ -47,7 +47,9 @@ internal enum class SyncDuration(val title:String) {
 }
 internal data class PhoneStamp(val folder:String,val source:String,val history:Boolean,val sheets:Boolean,val generation:Long,val revision:Long)
 internal data class SyncDecision(val source:String,val status:String,val reason:String,
-    val people:Set<String> = emptySet(),val minimumMs:Long=0)
+    val people:Set<String> = emptySet(),val minimumMs:Long=0, val restriction:CallRestriction?=null)
+internal enum class CallRestriction { SOURCE, CONTACT, CATEGORY, DURATION }
+
 internal data class CallPerson(val id:String,val name:String,val aliases:List<String>,val number:String?)
 internal data class CallFile(val source:String,val label:String)
 
@@ -82,11 +84,11 @@ internal object CallRules {
         val parsed=parse(file)
         val source=explicitSource ?: parsed.source.ifEmpty { kind }
         fun review(reason:String)=SyncDecision(source,"REVIEW",reason)
-        fun skip(reason:String)=SyncDecision(source,"FILTERED",reason)
+        fun skip(reason:String,why:CallRestriction)=SyncDecision(source,"FILTERED",reason,restriction=why)
         if(source !in callSources || (explicitSource==null && kind!="MIXED" && kind!=source))return review("请确认录音来源")
         if(explicitSource!=null && parsed.source in callSources && explicitSource!=parsed.source)
             return review("文件名前缀与来源不一致，请手动核对")
-        if(source !in config.sources)return skip("该来源已关闭")
+        if(source !in config.sources)return skip("该来源已关闭",CallRestriction.SOURCE)
         if(durationMs<=0)return review("无法确认录音时长")
         val label=parsed.label
         val numbers=embedded.findAll(label).mapNotNull{phone(it.value)}.toSet()
@@ -94,18 +96,18 @@ internal object CallRules {
         var matched:String?=null
         val group=if(source=="RECORDER" && (kind=="RECORDER" || parsed.source=="RECORDER"))SyncDuration.RECORDER else {
             if(source=="RECORDER")return review("请使用独立录音机目录")
-            if(numbers.any{it in config.blockedNumbers} || people.any{it.id in config.blockedIds && it.number in numbers})return skip("已排除的联系人")
+            if(numbers.any{it in config.blockedNumbers} || people.any{it.id in config.blockedIds && it.number in numbers})return skip("已排除的联系人",CallRestriction.CONTACT)
             if(numbers.size>1)return review("录音名称中有多个号码")
-            if(number!=null && number in config.blockedNumbers || config.blockedNames.any{it.isNotEmpty() && label.contains(it)})return skip("已排除的联系人")
+            if(number!=null && number in config.blockedNumbers || config.blockedNames.any{it.isNotEmpty() && label.contains(it)})return skip("已排除的联系人",CallRestriction.CONTACT)
             val byPhone=if(number==null)emptyList() else people.filter{it.number==number}
             val byName=if(named(label)){
                 val all=people.filter { p -> (listOf(p.name)+p.aliases).any { it.length>=2 && label.contains(it) || label==it && it.isNotBlank() } }
-                if(all.any{it.id in config.blockedIds})return skip("已排除的联系人")
+                if(all.any{it.id in config.blockedIds})return skip("已排除的联系人",CallRestriction.CONTACT)
                 all.filter{it.name==label}.ifEmpty{all.filter{label in it.aliases}.ifEmpty{all}}
             }else emptyList()
             if(byPhone.isNotEmpty() && byName.any{it !in byPhone})return review("号码与姓名指向不同人物")
             val candidates=byPhone.ifEmpty{byName}
-            if(candidates.any{it.id in config.blockedIds || it.number in config.blockedNumbers || it.name in config.blockedNames})return skip("已排除的联系人")
+            if(candidates.any{it.id in config.blockedIds || it.number in config.blockedNumbers || it.name in config.blockedNames})return skip("已排除的联系人",CallRestriction.CONTACT)
             if(candidates.size>1)return review("匹配到多个联系人")
             val person=candidates.singleOrNull()
             matched=person?.id
@@ -121,8 +123,8 @@ internal object CallRules {
             }
         }
         val minimum=group.minimumMs(config)
-        if(minimum<0)return skip("已排除此类录音")
-        if(durationMs<minimum)return skip("不足 "+group.seconds(config)+" 秒")
+        if(minimum<0)return skip("已排除此类录音",CallRestriction.CATEGORY)
+        if(durationMs<minimum)return skip("不足 "+group.seconds(config)+" 秒",CallRestriction.DURATION)
         return SyncDecision(source,"OK","",setOfNotNull(matched),minimum)
     }
 }

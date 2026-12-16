@@ -53,6 +53,16 @@ internal class LiveAnalysisScope {
  fun allows(live:Boolean,token:Long,enabled:Boolean)=!live||(enabled&&token==revision.get())
 }
 
+/** Scoped to the live conversation, including microphone rotations. The permit is an
+ * in-memory revision, never a credential. Only the serialized live producer uses this. */
+internal data class LiveUsageLimit(
+ val logical:String,val generation:Long,val liveVersion:Long,val permit:Long,val cutoff:LiveAnalysisWindow
+){
+ fun applies(group:String,dataGeneration:Long,liveRevision:Long)=
+  logical==group&&generation==dataGeneration&&liveVersion==liveRevision
+ fun blocks(configuration:Long?)=configuration==null||configuration==permit
+}
+
 /** New finals trigger a single bounded batch. Never retries an uncertain paid call. */
 class StrategyAnalysis private constructor(private val app:Context){
  private val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
@@ -82,11 +92,15 @@ class StrategyAnalysis private constructor(private val app:Context){
  private val liveSchema=app.assets.open("realtime_analysis_schema.json").bufferedReader().use{JSONObject(it.readText())}
  init{val before=System.currentTimeMillis();LocalStore.writes.execute{store.analysis().recover(before)}}
  private val liveScope=LiveAnalysisScope()
+ private var liveLimit:LiveUsageLimit?=null
  private fun liveEnabled()=prefs.getBoolean("cloud_ai",false)&&prefs.getBoolean("analysis_live",true)
- private fun beginLiveWindow(){
+ private fun captureWindow():LiveAnalysisWindow{
   val view=CaptureStatus.state.value
-  liveScope.resume(LiveAnalysisWindow(view.logicalId?:view.pausedEndLogical?:view.sessionId,
-   view.sessionId,view.capturedSamples,System.currentTimeMillis()))
+  return LiveAnalysisWindow(view.logicalId?:view.pausedEndLogical?:view.sessionId,
+   view.sessionId,view.capturedSamples,System.currentTimeMillis())
+ }
+ private fun beginLiveWindow(){
+  liveScope.resume(captureWindow())
   status.value=""
  }
  fun grantText(){
@@ -123,8 +137,16 @@ class StrategyAnalysis private constructor(private val app:Context){
       val gate=liveScope.window
       val record=store.recordings().find(recording)?:return@withLock false
       val group=record.logicalId.ifBlank{record.id}
+      val limit=liveLimit?.takeIf{it.applies(group,ticket.generation,liveScope.version())}
+      if(limit!=null&&limit.blocks(ArkTextDispatch.realtime.permit())){
+       // Do not build a backlog of paid requests to drain after a configuration change.
+       liveLimit=limit.copy(cutoff=captureWindow())
+       return@withLock false
+      }
+      fun accepts(part:String,started:Long,sample:Long)=gate?.accepts(group,part,started,sample)!=false&&
+       limit?.cutoff?.accepts(group,part,started,sample)!=false
       val rows=store.speech().recording(recording).filter{
-       it.final&&!it.hidden&&gate?.accepts(group,recording,record.startedAt,it.startSample)!=false
+       it.final&&!it.hidden&&accepts(recording,record.startedAt,it.startSample)
       }.sortedBy{it.startSample}
       val known=coverage?:AnalysisSourceCoverage().also{index->
        store.analysis().all(recording).filter{it.kind=="REALTIME"&&!it.knownUnsent()}.forEach{run->index.record(LiveAnalysis.freshFromRun(run,parseSources(run.sources)))}
@@ -139,7 +161,7 @@ class StrategyAnalysis private constructor(private val app:Context){
        val available=LiveAnalysis.TOPIC_LOOKBACK_TURNS-priorRows.size
        if(available==0)break
        val partRows=store.speech().recording(part.id).filter{it.final&&!it.hidden&&TranscriptReducer.hasAudioAnchor(it)&&
-        gate?.accepts(group,part.id,part.startedAt,it.startSample)!=false&&
+        accepts(part.id,part.startedAt,it.startSample)&&
         part.startedAt+it.startSample/16>=record.startedAt-LiveAnalysis.TOPIC_LOOKBACK_MS}.sortedBy{it.startSample}.takeLast(available)
        priorRows.addAll(0,partRows)
        origins.putAll(sourceOrigins(partRows,part.startedAt))
@@ -403,7 +425,13 @@ class StrategyAnalysis private constructor(private val app:Context){
     attemptAt=SystemClock.elapsedRealtime()
     submitted=true
    }.use responseUse@{response->
-    if(!response.isSuccessful){run=run.copy(state="ERROR",error=ArkFailurePolicy.code(response));return@responseUse}
+    if(!response.isSuccessful){
+     run=run.copy(state="ERROR",error=ArkFailurePolicy.code(response))
+     if(group!=null&&run.realtimeLimitReached()){
+      liveLimit=LiveUsageLimit(group,generation,liveVersion,permit,captureWindow())
+     }
+     return@responseUse
+    }
     val raw=response.body?.byteStream()?.use{stream->val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(4096);while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=256*1024);out.write(buffer,0,n)};out.toByteArray()}?:error("EMPTY_RESPONSE")
     val result=JSONObject(String(raw));val usage=result.optJSONObject("usage")
     tokens=LibraryAnalysisMetrics.Tokens.reported(usage)
@@ -505,12 +533,15 @@ class StrategyAnalysis private constructor(private val app:Context){
       }
       runCatching{TaskRepository.sync(app,reviewProfileHistory=false)}
      }
-     store.speech().usage(CloudUsage("$hash:request","ark",kind.lowercase(),1.0,"request_count",run.state))
+     store.speech().usage(CloudUsage("$hash:request","ark",kind.lowercase(),1.0,"request_count",run.requestUsageStatus()))
      report(when(run.state){
       "COMPLETE"->"分析已更新，建议内容请核实。"
       "STALE"->"原话或设置已变化，旧结果未生效。"
-      else->if(run.error==ArkFailurePolicy.USAGE_LIMIT)"文字分析额度不足，请核对服务用量。"
-       else "未收到完整的分析结果。为避免重复计费，本次不会自动重试。"
+      else->when{
+       run.realtimeLimitReached()&&dispatch.allows(permit)->"方舟已达到用量上限，本场实时分析已暂停。转写和本机提醒不受影响。核对额度后可关闭再开启「实时提示与重点」。"
+       run.error==ArkFailurePolicy.USAGE_LIMIT->"文字分析已达到用量上限，请核对服务用量。"
+       else->"未收到完整的分析结果。为避免重复计费，本次不会自动重试。"
+      }
      })
     }
    }

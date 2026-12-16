@@ -52,6 +52,17 @@ internal class RealtimeAnalysisQueue {
 
 internal fun AnalysisRun.knownUnsent()=state=="CANCELLED_BEFORE_SEND"&&error=="DIALOGUE_SOURCE_OR_CONTEXT_CHANGED_NO_SUBMISSION"
 
+internal fun AnalysisRun.realtimeLimitReached()=
+ kind=="REALTIME"&&state=="ERROR"&&error==ArkFailurePolicy.USAGE_LIMIT
+
+// The usage ledger may outlive the recording. Keep the reason without keeping response text.
+private val arkHttpStatus=Regex("ARK_(HTTP_[1-5][0-9]{2})_NO_AUTORETRY")
+internal fun AnalysisRun.requestUsageStatus():String=when{
+ kind!="REALTIME"||state!="ERROR"->state
+ realtimeLimitReached()->"USAGE_LIMIT"
+ else->arkHttpStatus.matchEntire(error.orEmpty())?.groupValues?.get(1)?:state
+}
+
 internal class AnalysisSourceCoverage {
  private val attempted=mutableMapOf<String,Int>()
  fun record(sources:List<AnalysisSource>){

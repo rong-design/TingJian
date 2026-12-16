@@ -5,12 +5,14 @@ internal object SummaryClaimLiterals {
     private const val HAN = "零〇一二两三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟"
     private const val AMOUNT = "(?:万亿|百万|千万|万|亿|千)?(?:人民币|美元|欧元|港元|日元|元|块钱|块|圆|%|％|‰)"
     private const val NUMBER = """(?:\p{Nd}+(?:[,，]\p{Nd}{3})*(?:[.．]\p{Nd}+)?)"""
+    // A bare space before a date must not let the number branch consume its year first.
+    private const val NUMBER_PREFIX = """(?:[+＋−－负負-][¥￥\x24€]?|[¥￥\x24€])"""
     private val literals = Regex(
         """(?:\p{Nd}{4}年)?\p{Nd}{1,2}月\p{Nd}{1,2}[日号號]?""" +
             """|(?:\p{Nd}{4}[-/])?\p{Nd}{1,2}[-/]\p{Nd}{1,2}""" +
             """|(?:上|这|本|下|下下)?(?:周|星期|礼拜)[一二三四五六日天]""" +
             """|(?:前天|昨天|今天|明天|后天|大后天|今晚|明早|明晚|本月|下月)""" +
-            """|(?:[+＋−－-]|负|負)?[¥￥\x24€]?\s*$NUMBER(?:\s*(?:$AMOUNT|[年月日号號时分点]|万|亿))?""" +
+            """|(?:$NUMBER_PREFIX\s*)?$NUMBER(?:\s*(?:$AMOUNT|[年月日号號时分点]|万|亿))?""" +
             """|(?:负|負)?[$HAN]+(?:[点點][$HAN]+)?(?:$AMOUNT|[年月日号號时分点]|[万亿][$HAN]*)"""
     )
     private fun values(text: String) = literals.findAll(text).map { it.value.trim() }

@@ -90,7 +90,7 @@ internal object SheetsLibrary{
    if(include)discardBook(c,id)
    val next=if(include)chosen+id else chosen-id
    val revision=UUID.randomUUID().toString()
-   check(p.edit().putStringSet("books",next).putString("revision",revision).putString("token:$id",revision).remove("error:$id").remove("blocked:$id").remove("loading:$id").commit())
+   check(p.edit().putStringSet("books",next).putString("revision",revision).putString("token:$id",revision).remove("error:$id").remove("blocked:$id").remove("loading:$id").remove("trace:$id").commit())
   }
   if(include){startRefresh(c);schedule(c,id)} else{
    WorkManager.getInstance(c).cancelUniqueWork("sheets-library:$id")
@@ -178,6 +178,12 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
   }
   if(!selected())return@withContext Result.success()
   if(OperationGate.busy||!authorized())return@withContext Result.retry()
+  val trace=SheetAttempt(runAttemptCount+1,false).apply{stage=SheetStage.LIBRARY}
+  fun finish(outcome:SheetOutcome,failure:Exception?=null){
+   runCatching{
+    if(owned() && authorized())p.edit().putString("trace:$id",trace.standalone(outcome,failure)).apply()
+   }
+  }
   try{
    synchronized(SheetsLibrary){
     if(!selected())return@withContext Result.success()
@@ -186,6 +192,7 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
     LibraryDb(c).use{it.writableDatabase.delete("staging","book=?",arrayOf(id))}
    }
    val api=SheetsApi(session.credential,id,::active,permit=permit,lowPriority=true)
+   api.trace=trace::network
    val now=System.currentTimeMillis()
    // Old versions discovered extra tabs by header and persisted them in tables:$id.
    // That history must not expand the configured scope or invalidate a refresh.
@@ -238,6 +245,7 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
     if(result.unchanged){
      check(p.edit().putString("title:$id",result.title).putLong("checked:$id",now)
       .remove("error:$id").remove("blocked:$id").commit())
+     finish(SheetOutcome.NO_CHANGE)
      return@withContext Result.success()
     }
     mutate{
@@ -251,7 +259,9 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
      }finally{db.endTransaction()}
     }
     check(p.edit().putString("title:$id",result.title).putLong("checked:$id",now).remove("unavailable:$id").putStringSet("tables:$id",expected).putString("revision",UUID.randomUUID().toString()).putLong("synced:$id",now).remove("error:$id").remove("blocked:$id").commit())
-   }}}
+   }
+   finish(SheetOutcome.VERIFIED)
+   }}
    Result.success()
   }catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}
   catch(e:Exception){
@@ -260,6 +270,7 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
     // A changed connection must be opened afresh on the retry, never reused by this attempt.
     if(interrupted||OperationGate.busy||!authorized())return@withContext Result.retry()
     if(invalidatesLibrary(e)){
+     finish(SheetOutcome.REJECTED,e)
      SheetsLibrary.unavailable(c,id,"资料库已移除、工作表缺失或失去访问权限，已停用")
      return@withContext Result.failure()
     }
@@ -269,6 +280,7 @@ class SheetsLibraryWorker(context:Context,params:WorkerParameters):CoroutineWork
      is java.io.IOException,is SQLiteDatabaseLockedException->true
      else->false
     }
+    finish(if(retry)SheetOutcome.RETRY else SheetOutcome.FAILURE,e)
     val reason=when(e){
      is LargeLibrary->"资料内容过大，请分拆长文本后重试"
      is LibraryChanged->"刷新期间工作表内容或结构发生变化"

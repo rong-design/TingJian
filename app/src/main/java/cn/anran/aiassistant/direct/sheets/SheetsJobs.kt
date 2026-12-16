@@ -5,6 +5,8 @@ import android.util.AtomicFile
 import androidx.work.*
 import cn.anran.aiassistant.direct.publication.*
 import cn.anran.aiassistant.direct.data.LocalStore
+import cn.anran.aiassistant.direct.phonesync.PhoneSync
+import cn.anran.aiassistant.direct.phonesync.PhoneHold
 import cn.anran.aiassistant.direct.maintenance.ConversationDeletion
 import cn.anran.aiassistant.direct.maintenance.MaintenanceBusy
 import cn.anran.aiassistant.direct.maintenance.OperationGate
@@ -31,6 +33,7 @@ internal object SheetsJobs{
  }
  fun timer(c:Context,revision:String,logical:String,due:Long){
   val job=OneTimeWorkRequestBuilder<SheetsTimerWorker>().addTag("tingjian-sheets")
+   .addTag(cn.anran.aiassistant.direct.diagnostics.BackgroundLog.tag(revision,logical))
    .setInputData(workDataOf("revision" to revision,"logical" to logical,"due" to due))
    .setInitialDelay((due-System.currentTimeMillis()).coerceAtLeast(0),TimeUnit.MILLISECONDS).build()
   WorkManager.getInstance(c).enqueueUniqueWork("sheets-timer:$revision:$logical",ExistingWorkPolicy.REPLACE,job)
@@ -44,6 +47,10 @@ internal object SheetsJobs{
   prefs.all.keys.filter{it.endsWith(":$logical")&&it.substringBefore(':') in setOf("pending","last-correction","confirmed-edit")}.forEach{editor.remove(it)}
   editor.remove(prefix).remove("verified:$prefix").remove("version:$prefix").remove("reported:$prefix").commit()
  }
+ internal fun correctionDue(last:Long,minutes:Int,now:Long):Long{
+  if(last<=0 || minutes<=0)return 0
+  return (last+TimeUnit.MINUTES.toMillis(minutes.toLong())).takeIf{it>now} ?: 0
+ }
  fun corrected(context:Context,logical:String,generation:Long)=OperationGate.shared{synchronized(SheetsAccess.mutations){
   val grant=SheetsAccess(context).usable()?:return@synchronized
   if(grant.getLong("generation")!=generation)return@synchronized
@@ -53,8 +60,8 @@ internal object SheetsJobs{
   val queue=SheetsQueue(store,generation,revision)
   if(!queue.admitted(logical,grant.getLong("authorized_at"))||queue.paused(logical))return@synchronized
   val state=context.getSharedPreferences("sheets_status",0)
-  val due=state.getLong("last-correction:$revision:$logical",0)+TimeUnit.MINUTES.toMillis(minutes(context).toLong())
-  val delayed=due>System.currentTimeMillis()
+  val due=correctionDue(state.getLong("last-correction:$revision:$logical",0),minutes(context),System.currentTimeMillis())
+  val delayed=due>0
   val append=queue.mark(logical,if(delayed)due else 0L)
   state.edit().putLong("pending:$revision:$logical",due)
    .putLong("reported:"+InboxContent.hash(logical)+".",System.currentTimeMillis())
@@ -78,6 +85,7 @@ internal object SheetsJobs{
  }
  internal fun enqueue(context:Context,revision:String,logical:String,append:Boolean=false):Operation{
   val job=OneTimeWorkRequestBuilder<SheetsUploadWorker>().addTag("tingjian-sheets")
+   .addTag(cn.anran.aiassistant.direct.diagnostics.BackgroundLog.tag(revision,logical))
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
    .setInputData(workDataOf("logical" to logical,"revision" to revision))
    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,45,TimeUnit.SECONDS).build()
@@ -88,6 +96,7 @@ internal object SheetsJobs{
  fun retryPending(context:Context,revision:String,logical:String){
   // An explicit retry can pass a sleeping WorkManager backoff without cancelling an in-flight write.
   val job=OneTimeWorkRequestBuilder<SheetsUploadWorker>().addTag("tingjian-sheets")
+   .addTag(cn.anran.aiassistant.direct.diagnostics.BackgroundLog.tag(revision,logical))
    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
    .setInputData(workDataOf("logical" to logical,"revision" to revision,"retryPending" to true))
    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,45,TimeUnit.SECONDS).build()
@@ -163,13 +172,23 @@ class SheetsScanWorker(context:Context,params:WorkerParameters):CoroutineWorker(
 // Suspend competing workers before reading their grant, so queued jobs use the current authorization.
 private val uploadTurn=Mutex()
 class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
- override suspend fun doWork()=uploadTurn.withLock{
-  val outcome=upload()
+ private val trace by lazy { SheetAttempt(runAttemptCount+1,inputData.getBoolean("retryPending",false)) }
+ override suspend fun doWork():Result {
+  val start=android.os.SystemClock.elapsedRealtime()
+  return uploadTurn.withLock{
+  trace.waitMillis(android.os.SystemClock.elapsedRealtime()-start)
+  val outcome=try{upload()}catch(e:Exception){
+   withContext(kotlinx.coroutines.NonCancellable+Dispatchers.IO){
+    trace.record(if(e is kotlinx.coroutines.CancellationException)SheetOutcome.INTERRUPTED else SheetOutcome.FAILURE,e)
+   }
+   throw e
+  }
   if(!inputData.getBoolean("retryPending",false)||outcome!=Result.retry())return@withLock outcome
   // A manual attempt is one-shot. Leave ordinary backoff to the durable per-conversation job.
   if(!isStopped)SheetsJobs.enqueue(applicationContext,checkNotNull(inputData.getString("revision")),
    checkNotNull(inputData.getString("logical")))
   Result.success()
+ }
  }
  private suspend fun upload()=withContext(Dispatchers.IO){
   if(isStopped)return@withContext Result.retry()
@@ -184,19 +203,51 @@ class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorke
   val generation=grant.getLong("generation");val store=LocalStore.get(app)
   if(ConversationDeletion.deletedLogical(store,generation,logical))return@withContext Result.success()
   val queue=SheetsQueue(store,generation,revision)
-  if(!queue.admitted(logical,grant.getLong("authorized_at"))||queue.paused(logical))return@withContext Result.success()
-  if(inputData.getBoolean("retryPending",false)&&!queue.readyForRetry(logical,System.currentTimeMillis()))
-   return@withContext Result.success()
-  fun phoneGate()=cn.anran.aiassistant.direct.phonesync.PhoneSync.blocked(app,store,logical,publishing=true)
-  when(phoneGate()){
-   "PHONE_PAUSED"->return@withContext Result.success()
-   "PHONE_WIFI"->return@withContext Result.retry()
+  val traceEpoch=OperationGate.epoch.get()
+  trace.attach(store,generation,revision,logical){
+   OperationGate.epoch.get()==traceEpoch && SheetsNetwork.allows(permit) && access.current(revision) &&
+    !ConversationDeletion.deletedLogical(store,generation,logical)
   }
-  val lock=InboxLease.acquire(File(app.noBackupFilesDir,"sheets-locks"),grant.getString("spreadsheet"))?:return@withContext Result.retry()
+  fun finish(outcome:SheetOutcome,result:Result):Result { trace.record(outcome);return result }
+  if(!queue.admitted(logical,grant.getLong("authorized_at")))return@withContext finish(SheetOutcome.OUTSIDE_SCOPE,Result.success())
+  if(queue.paused(logical))return@withContext finish(SheetOutcome.PAUSED,Result.success())
+  if(inputData.getBoolean("retryPending",false)&&!queue.readyForRetry(logical,System.currentTimeMillis()))
+   return@withContext finish(SheetOutcome.SKIPPED,Result.success())
+  fun phoneGate()=PhoneSync.hold(app,store,logical,publishing=true)
+  // Do not require the failing phone check again before recording its cause.
+  // The queue stays dirty until the setting/permission is restored or the conversation is removed.
+  fun phoneWaiting(hold:PhoneHold):Result {
+   trace.phoneHold(hold)
+   OperationGate.tryShared{synchronized(SheetsAccess.mutations){
+    if(!isStopped && OperationGate.epoch.get()==traceEpoch && SheetsNetwork.allows(permit) &&
+        access.current(revision) && !ConversationDeletion.deletedLogical(store,generation,logical) &&
+        store.business().hasGroup(logical)>0){
+     val state=app.getSharedPreferences("sheets_status",0)
+     val key=InboxContent.hash(logical)+"."
+     if(state.getString(key,null)!=hold.message){
+      val at=System.currentTimeMillis()
+      state.edit().putString(key,hold.message).putLong("reported:$key",at)
+       .putString(SheetsAccess.statusKey(revision,"latest"),hold.message)
+       .putLong(SheetsAccess.statusKey(revision,"updated"),at).apply()
+     }
+    }
+   }}
+   return if(hold==PhoneHold.WIFI)finish(SheetOutcome.WIFI_ONLY,Result.retry())
+          else finish(SheetOutcome.PHONE_PAUSED,Result.success())
+  }
+  phoneGate()?.let{return@withContext phoneWaiting(it)}
+  trace.stage=SheetStage.LOCK
+  val lock=InboxLease.acquire(File(app.noBackupFilesDir,"sheets-locks"),grant.getString("spreadsheet"))?:return@withContext finish(SheetOutcome.BUSY,Result.retry())
   lock.use{
    val epoch=OperationGate.epoch.get()
    fun active()=!isStopped&&phoneGate()==null&&SheetsNetwork.allows(permit)&&OperationGate.epoch.get()==epoch&&
     access.current(revision)&&!ConversationDeletion.deletedLogical(store,generation,logical)
+   fun interrupted(error:Throwable?=null):Result {
+    if(!isStopped && OperationGate.epoch.get()==epoch && SheetsNetwork.allows(permit) && access.current(revision))
+     phoneGate()?.let{return phoneWaiting(it)}
+    trace.record(SheetOutcome.INTERRUPTED,error)
+    return Result.retry()
+   }
    fun statusKey(field:String)=SheetsAccess.statusKey(revision,field)
    val root=File(app.noBackupFilesDir,"sheets-outbox").apply{mkdirs()}
    val recordKey=InboxContent.hash(logical)+"."
@@ -236,26 +287,31 @@ class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorke
      try{out.write(bytes);file.finishWrite(out);previous=retained}catch(e:Exception){file.failWrite(out);throw e}
     }catch(e:IOException){throw IOException("SHEETS_LOCAL_RECEIPT",e)}finally{bytes.fill(0)}}}}
    try{
-    if(!active())return@withContext Result.retry()
+    if(!active())return@withContext interrupted()
+    trace.stage=SheetStage.SOURCE
     val claim=OperationGate.shared{synchronized(SheetsAccess.mutations){
      if(active())queue.claim(logical)else null
-    }}?:return@withContext Result.retry()
+    }}?:return@withContext interrupted()
     sourceClaim=claim
     val stamp=OperationGate.shared{queue.stamp(logical)}
     sourceStamp=stamp
     fun complete(stamp:String?)=persistState{
      if(queue.settle(logical,claim,stamp))check(state.edit().remove(pendingKey).commit())
     }
+    var heldUntil=0L
     fun hold(due:Long,correction:Boolean)=persistState{
      if(queue.settle(logical,claim,null,due)){
+      heldUntil=due
       if(correction)check(state.edit().putLong(pendingKey,due).commit())
       SheetsJobs.timer(app,revision,logical,due)
      }
     }
+    trace.stage=SheetStage.RECEIPT
     val raw=try{if(file.baseFile.exists()||File(file.baseFile.path+".bak").exists())JSONObject(String(file.readFully(),Charsets.UTF_8))else null}catch(e:IOException){throw IOException("SHEETS_LOCAL_RECEIPT",e)}
     previous=raw?.let{InboxSpoolEntry.decode(it.optJSONObject("snapshot")?:it)}
     editSequence=raw?.optLong("editSequence")?:0L
     verifiedAt=raw?.optLong("verifiedAt")?:0L
+    trace.receipt(previous!=null,raw?.optBoolean("pending",previous?.possiblyPublished==true)==true,previous?.readBackPublished==true)
     fun acknowledge(){
      if(editSequence>state.getLong(ackKey,0)&&verifiedAt>0)persistState{
       check(state.edit().putLong(ackKey,editSequence).putLong(successKey,verifiedAt).commit())
@@ -264,7 +320,11 @@ class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorke
     if(previous?.readBackPublished==true)acknowledge()
     // Prior builds had one global hold. Only carry it forward when its observation is within this existing grant.
     val legacyHold=if(state.getLong("updated",0)>=grant.getLong("authorized_at"))state.getLong("retry_after",0)else 0
-    if(state.getLong(statusKey("retry_after"),legacyHold)>System.currentTimeMillis())return@withContext Result.retry()
+    val retryAfter=state.getLong(statusKey("retry_after"),legacyHold)
+    if(retryAfter>System.currentTimeMillis()){
+     trace.record(SheetOutcome.QUOTA_HOLD,due=retryAfter)
+     return@withContext Result.retry()
+    }
     fun prepareCurrent():InboxSource.Preparation {
      val authorizedAt=grant.getLong("authorized_at")
      val checkpoint=previous?.let{InboxContent.Checkpoint(it.publication,generation,authorizedAt,it.readBackPublished,it.lastPublished)}
@@ -276,20 +336,25 @@ class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorke
     val api=SheetsApi(grant.getJSONObject("credential"),grant.getString("spreadsheet"),{
      if(!budget())throw IOException("SHEETS_YIELD");active()
     },owner=logical,permit=permit,beforeWrite=::beforeWrite)
+    api.trace=trace::network
     // An uncertain old head is ONLY looked up. Absence never authorizes publishing stale local sources.
     if(raw?.optBoolean("pending",previous?.possiblyPublished==true)==true&&previous?.publication?.publishable==true){
      val old=previous!!;val head=SheetsPublish.group(InboxRow.manifest(old.publication,true),old.publication)
+     trace.checkpoint(SheetStage.RECOVER_VERSION)
      val seen=api.read(head)
      if(seen.isNotEmpty()){
       check(seen==head.rows){"SHEETS_READBACK_CONFLICT"}
+      trace.checkpoint(SheetStage.RECOVER_PARTS)
       val parts=old.publication.parts.map{SheetsPublish.group(InboxRow.from(old.publication,it,true),old.publication)}
       val observed=api.readMany(parts);check(parts.all{observed[it.key]==it.rows}){"SHEETS_PARTS_CHANGED"}
       verifiedAt=System.currentTimeMillis()
       save(old.copy(readBackPublished=true,possiblyPublished=false,verifiedPrefix=old.publication.parts.size))
+      trace.receipt(true,false,true)
       acknowledge()
       status("Google Sheets 已上传并核验",old.publication.parts.size,old.publication.key)
      }
     }
+    trace.stage=SheetStage.PREPARE
     editSequence=store.openHelper.readableDatabase.query("SELECT COALESCE(MAX(id),0) FROM conversation_edits WHERE logicalId=? AND generation=? AND createdAt>=?",arrayOf(logical,generation,grant.getLong("authorized_at"))).use{it.moveToFirst();it.getLong(0)}
     val prepared=prepareCurrent()
     val publication=(prepared as? InboxSource.Preparation.Ready)?.publication
@@ -302,51 +367,70 @@ class SheetsUploadWorker(context:Context,params:WorkerParameters):CoroutineWorke
       InboxSource.Preparation.Waiting.CAPTURE->hold(System.currentTimeMillis()+181_000L,false)
       else->Unit // Await final rows, with the durable marker as a fallback.
      }
+     trace.record(when(prepared){
+      InboxSource.Preparation.Waiting.CAPTURE->SheetOutcome.WAIT_CAPTURE
+      InboxSource.Preparation.Waiting.OUTSIDE_SCOPE->SheetOutcome.OUTSIDE_SCOPE
+      InboxSource.Preparation.Waiting.NO_TRANSCRIPT->SheetOutcome.NO_TRANSCRIPT
+      else->SheetOutcome.WAIT_TRANSCRIPT
+     },due=heldUntil)
      return@withContext Result.success()
     }
-    if(!publication.publishable){save(InboxSpoolEntry(publication,false,false));status("等待纪要就绪");return@withContext Result.success()}
+    if(!publication.publishable){save(InboxSpoolEntry(publication,false,false));status("等待纪要就绪");return@withContext finish(SheetOutcome.WAIT_MINUTES,Result.success())}
     if(previous?.takeIf{it.readBackPublished}?.publication?.key==publication.key){
      complete(stamp)
      status("Google Sheets 已上传并核验")
-     return@withContext Result.success()
+     return@withContext finish(SheetOutcome.NO_CHANGE,Result.success())
     }
     if(editSequence>state.getLong(ackKey,0)){
      val last=state.getLong(successKey,0L)
-     val due=last+TimeUnit.MINUTES.toMillis(SheetsJobs.minutes(app).toLong())
-     if(last>0&&due>System.currentTimeMillis()){
+     val due=SheetsJobs.correctionDue(last,SheetsJobs.minutes(app),System.currentTimeMillis())
+     if(due>0){
       status("更正待同步 · "+java.text.DateFormat.getTimeInstance().format(java.util.Date(due)))
       hold(due,true)
+      trace.record(SheetOutcome.DEFERRED,due=heldUntil)
       return@withContext Result.success()
      }
     }
     verifiedAt=0L
     val frozen=InboxSpoolEntry(publication,false,false,0)
+    trace.stage=SheetStage.SAVE_RECEIPT
     save(frozen,true)
+    trace.receipt(true,true,false)
+    trace.progress(0,publication.parts.size)
+    trace.checkpoint(SheetStage.INITIALIZE)
     expectedKey=publication.key
     status("正在核对 Google Sheets 上传状态");api.initialize()
+    trace.checkpoint(SheetStage.PUBLISH)
     SheetsPublish.publish(frozen.publication,api,::active,::budget,beforeManifest=::beforeWrite){done,total->
+     trace.progress(minOf(done,publication.parts.size),publication.parts.size)
      status("正在上传 Google Sheets · $done / $total",minOf(done,publication.parts.size))}
     verifiedAt=System.currentTimeMillis()
+    trace.stage=SheetStage.SAVE_RECEIPT
     save(frozen.copy(readBackPublished=true,possiblyPublished=false,verifiedPrefix=publication.parts.size));status("Google Sheets 已上传并核验",publication.parts.size,publication.key)
+    trace.receipt(true,false,true)
+    trace.stage=SheetStage.COMPLETE
     acknowledge()
     val hasNewer=store.openHelper.readableDatabase.query("SELECT 1 FROM conversation_edits WHERE logicalId=? AND generation=? AND id>? LIMIT 1",arrayOf(logical,generation,editSequence)).use{it.moveToFirst()}
     if(hasNewer&&active())SheetsJobs.corrected(app,logical,generation) else complete(stamp)
-    Result.success()
+    finish(SheetOutcome.VERIFIED,Result.success())
    }catch(_:MaintenanceBusy){
-    Result.retry()
+    finish(SheetOutcome.MAINTENANCE,Result.retry())
    }catch(e:SheetsProblem){
-    if(!active())return@withContext Result.retry()
+    if(!active())return@withContext interrupted(e)
     status(sheetsFailureMessage(e).orEmpty()+if(e.retryable)"，稍后自动续传" else "")
     if(e.status==429||e.quota)persistState{state.edit().putLong(statusKey("retry_after"),System.currentTimeMillis()+e.retrySeconds*1000).commit()}
     if(!e.retryable)pause()
+    trace.record(if(e.retryable)SheetOutcome.RETRY else SheetOutcome.REJECTED,e,
+        if(e.status==429||e.quota)state.getLong(statusKey("retry_after"),0) else 0)
     if(e.retryable)Result.retry()else Result.failure()
    }catch(e:kotlinx.coroutines.CancellationException){throw e}
     catch(e:Exception){
-     if(!active())return@withContext Result.retry()
+     if(!active())return@withContext interrupted(e)
      val retry=e is IOException && e !is FileNotFoundException
      if(!retry)pause()
      val reason=sheetsFailureMessage(e)?:"会话整理或上传核验失败，请检查同步设置"
      status(reason+if(retry && e.message!="SHEETS_SOURCE_CHANGED")"，稍后自动续传" else "")
+     trace.record(if(retry)SheetOutcome.RETRY else SheetOutcome.FAILURE,e)
      if(retry)Result.retry()else Result.failure()
     }
   }

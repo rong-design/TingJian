@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.Flow
  @Query("SELECT value FROM local_meta WHERE id=:id")fun value(id:String):String?
  @Query("SELECT value FROM local_meta WHERE id=:id")fun observeValue(id:String):Flow<String?>
  @Query("SELECT * FROM local_meta WHERE id IN (:ids)")fun values(ids:List<String>):List<LocalMeta>
+ @Query("SELECT COUNT(*) FROM local_meta WHERE (id>=:first AND id<:firstEnd) OR (id>=:second AND id<:secondEnd)")
+ fun observeOperationalCount(first:String,firstEnd:String,second:String,secondEnd:String):Flow<Int>
  @Query("SELECT id FROM local_meta WHERE id>=:start AND id<:end AND id>:after AND value LIKE 'pending:%' ORDER BY id LIMIT 100")
  fun pendingOperationalIntents(start:String,end:String,after:String):List<String>
  @Query("SELECT id FROM local_meta WHERE id>=:start AND id<:end AND id>:after ORDER BY id LIMIT 100")

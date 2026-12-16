@@ -19,6 +19,8 @@ internal class SheetsQueue(private val store: LocalStore, private val generation
     private val seen = scope + "seen:"
     private val blocked = scope + "blocked:"
 
+    fun outstandingCount() = meta.observeOperationalCount(dirty,scope+"dirty;",blocked,scope+"blocked;")
+
     // Read only this connection's existing markers. Opening the list must never advance
     // a work cursor, claim a pending upload or read a transcript from an outbox file.
     fun recentConversations(): List<String> {

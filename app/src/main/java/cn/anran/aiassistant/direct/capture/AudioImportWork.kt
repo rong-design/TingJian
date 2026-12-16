@@ -170,7 +170,7 @@ internal object AudioImportWork {
         val status = files.groupingBy { it.status }.eachCount()
         val active = files.mapNotNull { live.value[it.id] }
         return "audio_import " + ImportStatus.entries.joinToString(" ") { it.name + "=" + (status[it] ?: 0) } +
-            " active=" + active.joinToString(",") { it.text }
+            " active=" + active.size
     }
 
     fun cancel(app: Context, batchId: String, generation: Long, fileId: String): Boolean {

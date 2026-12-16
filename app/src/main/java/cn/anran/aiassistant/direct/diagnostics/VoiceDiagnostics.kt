@@ -20,7 +20,7 @@ import java.util.concurrent.Callable
 internal object VoiceDiagnostics {
     internal fun safeJobCode(value:String?):String = when {
         value.isNullOrBlank() -> ""
-        value.matches(Regex("[A-Z][A-Z0-9_]{1,63}")) -> value
+        value in AppLogValues.jobs || value in AppLogValues.cleanup || value == "UPLOAD_FAILED" -> value
         else -> "REDACTED"
     }
 
@@ -135,7 +135,7 @@ internal object VoiceDiagnostics {
                         .put("retry_in_ms",retry?.minus(now) ?: 0L)
                         .put("request_ref", ref(salt, "file", c.getString(0)))
                         .put("recording_ref", ref(salt, "recording", c.getString(1))).put("kind", c.getString(2))
-                        .put("state", safeJobCode(c.getString(3))).put("error", safeJobCode(c.getString(9)))
+                        .put("state", safeJobCode(c.getString(3))).put("error", AppLogValues.failure(c.getString(9)))
                         .put("attempts", c.getInt(10)).put("cleanup", safeJobCode(c.getString(11)))
                         .put("delivery", delivery.name).put("request_sample_count", count ?: JSONObject.NULL)
                         .put("start_ms", c.getLong(7).coerceAtLeast(0) / 16).put("end_ms", c.getLong(8).coerceAtLeast(0) / 16))
